@@ -1,0 +1,201 @@
+<p-dialog
+  [(visible)]="toggle"
+  [breakpoints]="{ '960px': '75vw', '640px': '100vw' }"
+  [style]="{ width: '50vw', height: 'auto' }"
+  [header]="title"
+  (onHide)="close(false)"
+  [modal]="true"
+  styleClass="p-fluid"
+  [contentStyle]="{ overflow: 'visible' }"
+  [maximizable]="false"
+  [baseZIndex]="10000"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <br />
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter"
+        [style]="{ display: regionales.length === 1 ? 'none !important' : '' }"
+      >
+        <label class="label-form" for="personaId">Regional:</label>
+        <p-dropdown
+          [options]="regionales"
+          placeholder="Seleccione una regional"
+          formControlName="regionalId"
+          id="personaId"
+          class="w-full inputfield"
+          optionLabel="descripcion"
+          optionValue="id"
+          [cnsValidator]="f.regionalId.errors && f.regionalId.errors.required"
+          (onChange)="onChangeRegional()"
+        >
+        </p-dropdown>
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter"
+        [style]="{
+          display: centrosMedicos.length === 1 ? 'none !important' : ''
+        }"
+      >
+        <label class="label-form" for="personaId">Centro Médico:</label>
+        <p-dropdown
+          [options]="centrosMedicos"
+          placeholder="Seleccione un centro médico"
+          formControlName="centroMedicoId"
+          id="personaId"
+          class="w-full inputfield"
+          optionLabel="descripcion"
+          optionValue="id"
+          [cnsValidator]="
+            f.centroMedicoId.errors && f.centroMedicoId.errors.required
+          "
+        >
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Descripción</span>
+        <input
+          pInputText
+          type="text"
+          class="p-ef"
+          formControlName="descripcion"
+          tabindex="102"
+          [cnsValidator]="f.descripcion.errors && f.descripcion.errors.required"
+        />
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{ display: f.id.value === null ? '' : 'none' }"
+      >
+        <span class="label-form">Intervalo</span>
+        <input
+          pInputText
+          type="number"
+          class="p-ef"
+          formControlName="intervalo"
+          tabindex="102"
+          (onBlur)="calculoFichas()"
+          [cnsValidator]="f.intervalo.errors && f.intervalo.errors.required"
+        />
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{ display: f.id.value === null ? '' : 'none' }"
+      >
+        <span class="label-form">Hora Inicio</span>
+        <p-calendar
+          [timeOnly]="true"
+          hourFormat="24"
+          formControlName="horaInicio"
+          (onBlur)="calculoFichas()"
+          [cnsValidator]="f.horaInicio.errors && f.horaInicio.errors.required"
+          (tabindex)="(0)"
+        ></p-calendar>
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{ display: f.id.value === null ? '' : 'none' }"
+      >
+        <span class="label-form">Hora Fin</span>
+        <p-calendar
+          [timeOnly]="true"
+          hourFormat="24"
+          formControlName="horaFin"
+          (onBlur)="calculoFichas()"
+          [cnsValidator]="f.horaFin.errors && f.horaFin.errors.required"
+          (tabindex)="(0)"
+        ></p-calendar>
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{ display: f.id.value === null ? '' : 'none' }"
+      >
+        <span class="label-form">Fichas Automaticas</span><br />
+        <p-inputSwitch
+          formControlName="fichasAutomaticas"
+          (onChange)="calculoFichas()"
+        ></p-inputSwitch>
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{
+          display:
+            f.id.value === null && f.fichasAutomaticas.value ? '' : 'none'
+        }"
+      >
+        <span class="label-form">Cantidad Fichas</span>
+        <input
+          pInputText
+          type="number"
+          class="p-ef"
+          formControlName="cantidadFichas"
+          tabindex="102"
+          [disabled]="true"
+          [cnsValidator]="
+            f.cantidadFichas.errors && f.cantidadFichas.errors.required
+          "
+        />
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{ display: f.id.value !== null ? '' : 'none' }"
+      >
+        <span class="label-form">Estado</span><br />
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+
+      <div
+        class="field col-12 md:col-12 lg:col-6 xl:col-6"
+        [style]="{
+          display:
+            f.id.value === null && f.fichasAutomaticas.value ? '' : 'none'
+        }"
+      >
+        <span class="label-form">Pacientes por intervalo</span>
+        <input
+          pInputText
+          type="number"
+          class="p-ef"
+          formControlName="pacientesPorHora"
+          tabindex="102"
+          [disabled]="true"
+          [cnsValidator]="
+            f.pacientesPorHora.errors && f.pacientesPorHora.errors.required
+          "
+        />
+      </div>
+    </div>
+  </form>
+  <div class="grid">
+    <div class="col-6"></div>
+    <div class="col-6"></div>
+  </div>
+  <ng-template pTemplate="footer">
+    <br />
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8"></div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button
+          pButton
+          type="button"
+          class="p-button-success w-full"
+          icon="pi pi-save"
+          label="Guardar"
+          [disabled]="!dataForm.valid"
+          (click)="saveData()"
+        ></button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

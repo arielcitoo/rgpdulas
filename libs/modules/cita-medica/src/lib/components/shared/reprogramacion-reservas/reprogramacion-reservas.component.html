@@ -1,0 +1,118 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '540px': '100vw'}"
+  [style]="{width: '80vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-7">
+      <div class="grid">
+        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Fecha Busqueda:</span></div>
+        <div class="inputFilter col-12 md:col-12 lg:col-8 xl:col-7">
+          <p-calendar [(ngModel)]="dateReserva" dateFormat="dd-mm-yy" [showIcon]="true" id="fecha" [showIcon]="true"
+            icon="pi pi-calendar" (onSelect)="selectDate()" inputId="inputFechaReserva">
+          </p-calendar>
+        </div>
+        <div class="col-0 md:col-0 lg:col-1 xl:col-1"></div>
+        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Reservas Seleccionadas:</span></div>
+        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+          <span class="lbl-value">{{ selectedReservas.length }}</span>
+        </div>
+      </div>
+      <p-table #dt1 [value]="horaReservas" dataKey="horaId" [showCurrentPageReport]="true" [loading]="loadingGrid"
+        *ngIf="horaReservas.length > 0" selectionMode="multiple" [(selection)]="selectedReservas">
+        <ng-template pTemplate="header" scrollHeight="calc(100vh - 425px)">
+          <tr>
+            <th class="text-center"></th>
+            <th style="width: 10%;">Hora</th>
+            <th class="text-center">Pacientes</th>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td class="text-center">
+              <p-checkbox (onChange)="toggleAllReservasFila($event, item)" [binary]="true"
+                [(ngModel)]="item.selected"></p-checkbox>
+            </td>
+            <td>{{ item.inicioDetalle }}</td>
+            <td class="td-rehabilitacion">
+              <div class="div-pacientes">
+                <div class="div-reserva" *ngFor="let res of item.reservas" [ngClass]="{
+                      'selected': res.selected
+                     }" (click)="selectReserva(res)">
+                  <span>{{ res.nombres }} {{res.paterno}}</span>
+                </div>
+              </div>
+            </td>
+
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="col-5">
+      <div class="grid">
+        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Fecha Reprogramacion:</span></div>
+        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+          <p-calendar [(ngModel)]="dateReprogramacion" dateFormat="dd-mm-yy" [showIcon]="true" id="fecha"
+            [showIcon]="true" icon="pi pi-calendar" (onSelect)="selectDateReprogramacion()" inputId="inputFechaReserva">
+          </p-calendar>
+        </div>
+
+        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Horarios de Atención:</span>
+        </div>
+        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+          <div class="div-border p-1">
+            <div *ngFor="let hor of horarios">
+              <span>{{ hor.descripcion }} </span>
+              <span class="lblPrompt">[{{ getDiasMarcados(hor?.diasAtencion) }}]</span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p-table #dt1 [value]="horas" dataKey="horaId" [showCurrentPageReport]="true" [loading]="loadingGrid"
+        *ngIf="horas.length > 0" selectionMode="multiple" [(selection)]="selectedReservas"
+        scrollHeight="calc(100vh - 425px)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 10%;">Hora</th>
+            <th style="width: 90%;" class="text-center">Disponibles</th>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td>{{ item.inicioDetalle }}</td>
+            <td class="td-rehabilitacion">
+              <div *ngIf="item.isInhabilitado" class="ficha-inhabilitada-info">
+                <span class="titulo-inhabilitado">INHABILITADO</span>
+                <span class="motivo-inhabilitado">{{ item.motivoInhabilitacion }}</span>
+              </div>
+              <div class="div-fichas" *ngIf="!item.isInhabilitado">
+                <div class="div-hora" *ngFor="let hora of item.fichas" [ngClass]="{
+                      'disabled': hora.disabled,
+                      'selected': hora.selected
+                     }" [style.pointer-events]="hora.disabled ? 'none' : 'auto'" (click)="selectFicha(hora)">
+                  {{hora?.adicional? 'Extra':''}}
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" label="Aceptar" (click)="confirm()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

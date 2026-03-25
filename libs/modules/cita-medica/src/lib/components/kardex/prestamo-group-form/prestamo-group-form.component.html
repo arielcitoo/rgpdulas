@@ -1,0 +1,126 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '85vw', '640px': '100vw'}"
+  [style]="{width: '65vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-5">
+      <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="p-fluid formgrid grid">
+          <div class="field col-12">
+            <label class="label-form">Fecha Prestamo</label>
+            <p-calendar formControlName="fechaPrestamo"
+              [cnsValidator]="f.fechaPrestamo.errors && f.fechaPrestamo.errors.required" dateFormat="dd-mm-yy"
+              [showIcon]="true" [maxDate]="maxDate"></p-calendar>
+          </div>
+
+          <div class="field col-12">
+            <label class="label-form" for="medico">Usuario:</label>
+            <p-autoComplete [suggestions]="usuarios" (keyup.enter)="searchUsuarios($event)"
+              formControlName="usuarioReceptor" (onSelect)="onSelectUsuario()" [disabled]="data"
+              [cnsValidator]="f.usuarioReceptor.errors && f.usuarioReceptor.errors.required" field="nombres"
+              (completeMethod)="handleAutoComplete($event)">
+              <ng-template let-personas pTemplate="item">
+                <div class="p-helper-clearfix">
+                  {{personas.nombres}}
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+
+          <div class="field col-12">
+            <label class="label-form" for="consultorioDestinoId">Consultorio Destino:</label>
+            <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio de traspaso"
+              formControlName="consultorioDestinoId" id="consultorioDestinoId" class="w-full inputfield"
+              optionLabel="descripcion" optionValue="id"
+              [cnsValidator]="f.consultorioDestinoId.errors && f.consultorioDestinoId.errors.required"
+              (onChange)="onChangeConsultorioDestino()" [filter]="true">
+            </p-dropdown>
+          </div>
+
+          <div class="field col-12" *ngIf="destinoInexistente">
+            <span class="label-form">Destino Prestamo</span>
+            <input pInputText type="text" class="p-ef" formControlName="destinoDescripcion" tabindex="102"
+              [cnsValidator]="f.destinoDescripcion.errors && f.destinoDescripcion.errors.required">
+          </div>
+
+          <div class="field col-12">
+            <span class="label-form">Observación</span>
+            <textarea pInputTextarea class="p-ef" formControlName="observacionPrestamo" tabindex="102"
+              [cnsValidator]="f.observacionPrestamo.errors && f.observacionPrestamo.errors.required"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="col-7">
+      <input type="text" pInputText placeholder="Buscar" [(ngModel)]="search" (keyup.enter)="filterReservas()" />
+      <p-table #dt1 [value]="listaReservas" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+        [loading]="loadingGrid" selectionMode="multiple" [(selection)]="selectedItems">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-center" style="width: 5%;">N°</th>
+            <th class="text-center" style="width: 20%;">Codigo</th>
+            <th class="text-center" style="width: 65%;">Paciente</th>
+            <th class="text-center" style="width: 10%;"></th>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr [pSelectableRow]="item" (mouseenter)="item.mostrarEnlaces = true"
+            (mouseleave)="item.mostrarEnlaces = false" [ngClass]="{
+            'tr-reserva-ventanilla': item?.estadoReservaId === 1 && (item?.tipoReserva < 3 || item?.tipoReserva === 9 || item?.tipoReserva === 12),
+            'tr-reservado': item?.estadoReservaId === 1 && (item?.tipoReserva === 3 || item?.tipoReserva === 4),
+            'tr-verificado': item?.estadoReservaId === 2,
+            'tr-atendido': item?.estadoReservaId === 3,
+            'tr-no-atendido': item?.estadoReservaId === 4,
+            'tr-programacion-medico': item?.estadoReservaId === 1 && (item?.tipoReserva === 10 || item?.tipoReserva === 11)
+          }">
+            <td class="text-center" [ngClass]="{
+              'td-reconsulta': item?.estadoReservaId > 1 && (item?.tipoReserva === 3 || item?.tipoReserva === 4),
+              'td-programacion-medico': item?.estadoReservaId > 1 && (item?.tipoReserva === 10 || item?.tipoReserva === 11)
+            }">
+              <span class="p-column-title"><b>N° Ficha</b></span><span
+                style="font-weight: bold;">{{item?.hora?.numero}}</span>
+            </td>
+            <td>
+              <span class="p-column-title"><b>Codigo</b></span>
+              {{ item?.datosAsegurado?.matriculaTitular }}-{{ item?.datosAsegurado?.codigo }}
+            </td>
+            <td>
+              <span class="p-column-title"><b>Paciente</b></span>
+              {{ item?.asegurado?.nombres +' '+ item?.asegurado?.paterno +' '+ item?.asegurado?.materno }}
+            </td>
+            <td class="text-right">
+              <!-- <a href="javascript:void(0)" (click)="entregar(item)" title="Entregar" class="run"
+                  *ngIf="item.mostrarEnlaces && (item?.estadoPrestamo == 0 || item?.estadoPrestamo == 1)">
+                  <i class="pi pi-fw pi-arrow-circle-up" style="font-size: 1.5rem;color: green;"></i>
+                </a>
+                <a href="javascript:void(0)" (click)="recepcionar(item)" title="Recepcionar" class="run"
+                  *ngIf="item.mostrarEnlaces && (item?.estadoPrestamo ==  2|| item?.estadoPrestamo == 3)">
+                  <i class="pi pi-fw pi-arrow-circle-down" style="font-size: 1.5rem;color: red; "></i>
+                </a> -->
+            </td>
+            <span class="p-column-title">
+              <div class="rowspan"></div>
+            </span>
+          </tr>
+        </ng-template>
+      </p-table>
+
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

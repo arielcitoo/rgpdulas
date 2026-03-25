@@ -1,0 +1,63 @@
+<h3 class="titulo-historial">Historial de Adscripción</h3>
+<p-table #dt1 [value]="listaAdscripcion" dataKey="id" [rows]="10" [showCurrentPageReport]="true" [loading]="loadingGrid"
+    [(selection)]="AdscripcionSelected" *ngIf="listaAdscripcion?.length > 0" selectionMode="single"
+    (onRowSelect)="onRowSelect()" (onRowUnselect)="onRowUnselect()" scrollHeight="calc(45vh - 80px)">
+    <ng-template pTemplate="header">
+        <tr>
+            <th class="text-center" style="width: 25%;">Centro Medico</th>
+            <th class="text-center" style="width: 20%;">Consultorio</th>
+            <th class="text-center" style="width: 30%;">Motivo</th>
+            <th class="text-center" style="width: 15%;">Fecha Registro</th>
+            <th class="text-center" style="width: 15%;">Estado</th>
+            <th class="text-center" style="width: 5%;"></th>
+
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+        <tr [pSelectableRow]="item">
+            <td class="text-center">
+                <span class="p-column-title"><b>Centro Medico</b></span>
+                {{item?.centroMedico}}
+            </td>
+
+            <td class="text-center">
+                <span class="p-column-title"><b>Consultorio</b></span>
+                {{ item?.consultorio }}
+            </td>
+
+            <td class="text-center">
+                <span class="p-column-title"><b>Motivo</b></span>
+                {{ item?.observacion }}
+            </td>
+
+            <td class="text-center">
+                <span class="p-column-title"><b>Fecha Registro</b></span>
+                {{ item?.fechaCreacion | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td class="text-center">
+                <span class="p-column-title"><b>Estado</b></span>
+                <span [ngClass]="item.estado ? 'estado-vigente' : 'estado-inactivo'">
+                    {{ item?.estado ? 'Vigente' : 'Inactivo' }}
+                </span>
+            </td>
+
+
+            <td class="text-right">
+                <!-- <a href="javascript:void(0)" (click)="cambiarEstado(item)" title="Cambiar Estado" class="run"
+                    *ngIf="item.mostrarEnlaces && (item?.estadoReservaId === 2)">
+                    <i class="pi pi-fw pi-file-edit" style="font-size: 1.5rem; color: black;"></i>
+                </a>
+                <a href="javascript:void(0)" (click)="cambiarEstado(item)" class="run"
+                    *ngIf="item.mostrarEnlaces && (item?.estadoReservaId > 2)">
+                    <i class="pi pi-fw pi-info-circle" style="font-size: 1.5rem; color: black;"
+                        [pTooltip]="item?.observaciones !== ''? item?.observaciones: 'Sin Observación'"
+                        tooltipPosition="left"></i>
+                </a> -->
+            </td>
+            <span class="p-column-title">
+                <div class="rowspan"></div>
+            </span>
+        </tr>
+    </ng-template>
+</p-table>

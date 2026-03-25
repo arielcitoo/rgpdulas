@@ -1,0 +1,74 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Detalle de horario</span>
+  </div>
+</div>
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+      <div>
+        <button pButton icon="pi pi-arrow-left" label="Atrás" class="p-button-text p-button-secondary p-ml-2"
+          (click)="close()"></button>
+      </div>
+    </p-menubar>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+  <div class="grid">
+    <div class="col-12 md:col-3"></div>
+    <div class="col-12 md:col-6">
+      <div class="grid">
+        <div class="lblFilter col-5">
+          <label>Descripcion:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.descripcion }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Intervalo:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.intervalo }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Hora Inicio:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.horaInicioDetalle }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Hora Fin:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.horaFinDetalle }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Cantidad Fichas:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.numeroFichas }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Cupo por Intervalo:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.pacientesPorHora }}</label>
+        </div>
+        <div class="lblFilter col-5">
+          <label>Cantidad Fichas Adicionales:</label>
+        </div>
+        <div class="lblDescription col-7">
+          <label>{{ horario?.numeroFichasAdicionales }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3"></div>
+  </div>
+</div>
+<div class="w-full">
+  <p-tabView>
+    <p-tabPanel header="Horas" [selected]="true">
+      <pgr-cns-horas-list [horarioId]="horarioId" [dataHorario]="horario"></pgr-cns-horas-list>
+    </p-tabPanel>
+  </p-tabView>
+</div>

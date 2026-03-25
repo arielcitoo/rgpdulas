@@ -1,0 +1,446 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '60vw', '640px': '80vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [maximizable]="false" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+  <div *ngIf="asegurado">
+    <!-- <div *ngIf="asegurado && aportesAgrupados.length > 0" class=" col-12 text-center div-cabecera">
+      <span class="feature-title"><i class="pi pi-briefcase lbl-icon-cabecera"></i> APORTES POR EL
+        ASEGURADO</span>
+    </div> -->
+    <!-- <div *ngIf="aportesAgrupados.length > 0" class="col-12">
+      <div *ngFor="let item of aportesAgrupados">
+        <div class="grid" *ngIf="asegurado">
+          <div class="col-12">
+            <div class="label-fuente">FUENTE: {{ item?.fuentePago }}</div>
+          </div>
+          <div class="col-12 div-border">
+            <p-table [value]="item?.listaPagos" [resizableColumns]="false">
+              <ng-template pTemplate="header">
+                <tr *ngIf="item?.fuentePago === 'SERVICIO GESTORA'">
+                  <th class="text-center" style="width: 40%;">Razón Social</th>
+                  <th class="text-center" style="width: 20%;">Gestión</th>
+                  <th class="text-center" style="width: 20%;">Periodo</th>
+                  <th class="text-center" style="width: 20%;">Ente Gestor Aportante</th>
+                </tr>
+                <tr *ngIf="item?.fuentePago !== 'SERVICIO GESTORA'">
+                  <th class="text-center" style="width: 50%;">Razón Social</th>
+                  <th class="text-center" style="width: 20%;">Gestión</th>
+                  <th class="text-center" style="width: 30%;">Periodo</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-dato>
+                <tr *ngIf="item?.fuentePago === 'SERVICIO GESTORA'">
+                  <td class="text-center" style="width: 40%;">{{ dato?.razonSocial?.toUpperCase() }}</td>
+                  <td class="text-center" style="width: 20%;">{{ dato?.gestion }}</td>
+                  <td class="text-center" style="width: 20%;">{{ dato?.mes?.toUpperCase() }}</td>
+                  <td class="text-center" style="width: 20%;">{{ dato?.enteGestor }}</td>
+                </tr>
+                <tr *ngIf="item?.fuentePago !== 'SERVICIO GESTORA'">
+                  <td class="text-center" style="width: 50%;">{{ dato?.razonSocial?.toUpperCase() }}</td>
+                  <td class="text-center" style="width: 20%;">{{ dato?.gestion }}</td>
+                  <td class="text-center" style="width: 30%;">{{ dato?.mes?.toUpperCase() }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
+    </div> -->
+    <!-- <div *ngIf="loadingBoleta" class="col-12 text-center">
+      <span>
+        <i class="pi pi-spin pi-spinner lbl-icon-loading"></i>
+      </span>
+    </div> -->
+    <!-- <div *ngIf="aportesAgrupados.length === 0 && alertaBoletaAsegurado" class="col-12">
+      <div class="col-12 div-border alerta-servicio">
+        <span><i class="pi pi-info-circle lbl-icon-alert"></i> A travez del servicio de interoperabilidad, no se
+          pudo validar la fuente de pago.</span>
+      </div>
+    </div> -->
+    <div class="content-section implementation form-card">
+      <div class="grid">
+        <div class="col-5 div-border">
+          <div class="grid content-center">
+            <div class="img col-12">
+              <img cl [src]="imageToShow" *ngIf="img" alt="Foto Asegurado" />
+              <img cl src="assets/layout/images/user.png" *ngIf="!img" alt="Foto Asegurado" />
+            </div>
+            <div class="text-center col-12 label-field">
+              <span class="txt-alerta"
+                [style]="{color: asegurado?.parametroEstadoId === 1? 'rgb(0, 128, 0)':asegurado?.parametroEstadoId === 2? 'rgb(255, 204, 0)': asegurado?.parametroEstadoId ===3?'rgb(255, 0, 0)':''}">
+                {{asegurado?.estadoAsegurado}}
+              </span>
+            </div>
+            <div class="text-center col-12 label-field">
+              <span>Estado Atención:</span><br>
+              <span class="txt-alerta"
+                [style]="{color: asegurado?.estadoAporte === 'VIGENTE'? 'rgb(0, 128, 0)' : 'rgb(151 67 5)'}">
+                {{ asegurado?.estadoAporte}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-7 div-border">
+          <div
+            [ngClass]=" {'estado-activo': asegurado?.estadoAsegurado === 'ACTIVO','estado-baja-temporal':
+      asegurado?.estadoAsegurado === 'BAJA TEMPORAL','estado-baja-definitiva': asegurado?.estadoAsegurado === 'BAJA DEFINITIVA'}">
+            <div class="cabecera-flex">
+              <span class="pl-3 feature-title">{{asegurado?.parentesco !== 'ID - TITULAR'?
+                'BENEFICIARIO':'TITULAR'}}<br />
+                {{reserva?.asegurado?.nombres}} {{reserva?.asegurado?.paterno}} {{reserva?.asegurado?.materno}}
+                [{{asegurado?.codigo}}]</span>
+              <span class="feature-title cursor-pointer pr-2" (click)="detailASegurado()">
+                <i class="pi pi-arrow-up-right lbl-icon-cabecera"></i>
+              </span>
+            </div>
+          </div>
+          <br>
+          <div class="grid ">
+            <div class="label-field col-2" title="Tipo Seguro"
+              *ngIf="asegurado?.parentesco === 'ID - TITULAR' || asegurado?.parametroTipoBeneficiario === 14 || asegurado?.parametroTipoBeneficiario === 18 || asegurado?.parametroTipoBeneficiario === 19">
+              <i class="pi pi-slack lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Tipo Seguro"
+              *ngIf="asegurado?.parentesco === 'ID - TITULAR' || asegurado?.parametroTipoBeneficiario === 14 || asegurado?.parametroTipoBeneficiario === 18 || asegurado?.parametroTipoBeneficiario === 19">
+              <label>{{ asegurado?.tipoSeguro}}</label>
+            </div>
+
+            <div class="label-field col-2" title="Tipo Beneficiario" *ngIf="asegurado?.parentesco !== 'ID - TITULAR'">
+              <i class="pi pi-slack lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Tipo Beneficiario" *ngIf="asegurado?.parentesco !== 'ID - TITULAR'">
+              <label *ngIf="asegurado?.parametroTipoBeneficiario === 14">Estudiante Mayor de 19 años D.S. 0268</label>
+              <label *ngIf="asegurado?.parametroTipoBeneficiario !== 14">
+                {{asegurado?.parentesco}}
+              </label>
+            </div>
+
+            <!-- <div class="label-field col-2" title="Fecha Fin Afiliación"
+              *ngIf="asegurado?.parametroTipoBeneficiario === 14">
+              <i class="pi pi-calendar lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Fecha Fin Afiliación"
+              *ngIf="asegurado?.parametroTipoBeneficiario === 14">
+              <label>{{ asegurado?.fechaFinAfiliacion | date:'dd/MM/yyyy' }}</label>
+            </div> -->
+
+            <div class="label-field col-2" title="Codigo Asegurado">
+              <i class="pi pi-ticket lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Codigo Asegurado">
+              <label>{{ asegurado?.matriculaTitular }}-{{asegurado?.codigo}}</label>
+            </div>
+            <!-- 
+            <div class="label-field col-2" title="Documento Identidad">
+              <i class="pi pi-id-card lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Documento Identidad">
+              <label>{{ asegurado?.documentoIdentidad }}</label>
+            </div> -->
+
+            <!-- <div class="label-field col-2" title="Validación SEGIP">
+              <i class="pi pi-info-circle lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Validación SEGIP">
+              <label>
+                {{ asegurado?.isValidado? 'Validado':'No Validado' }}</label>
+            </div> -->
+
+            <!-- <div class="label-field col-2" title="Fecha Nacimiento">
+              <i class="pi pi-calendar lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Fecha Nacimiento">
+              <label>{{ asegurado?.fechaNacimiento | date:'dd/MM/yyyy' }}</label>
+            </div> -->
+
+            <!-- <div class="label-field col-2" title="Edad">
+              <i class="pi pi-calendar-plus lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Edad">
+              <label>{{ calcularEdad(asegurado?.fechaNacimiento) }} años</label>
+            </div> -->
+
+            <!-- <div class="label-field col-2" title="Nro. Celular">
+              <i class="pi pi-phone lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Nro. Celular" style="display: flex; align-items: flex-start;">
+              <label style="margin-bottom: 5px;">
+                {{ asegurado?.celular ? asegurado?.celular : 'Sin registro'}}
+              </label>
+            </div> -->
+          </div>
+          <!-- <hr>
+          <div class="grid ">
+            <div class="label-field col-2" title="Fecha Afiliación" *ngIf="asegurado?.parametroEstadoId === 1">
+              <i class="pi pi-user-edit lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Fecha Afiliación" *ngIf="asegurado?.parametroEstadoId === 1">
+              <label>{{ asegurado?.fechaAfiliacion | date:'dd/MM/yyyy' }}</label>
+            </div>
+
+            <div class="label-field col-2" title="Fecha de Baja"
+              *ngIf="(asegurado?.parametroEstadoId === 2 || asegurado?.parametroEstadoId === 3) && (asegurado?.parametroTipoBeneficiario !== 14 || asegurado?.fechaFinLaboral !== null)">
+              <i class="pi pi-calendar-minus lbl-icon-secondary"></i>
+            </div>
+            <div class="label-value col-10" title="Fecha de Baja"
+              *ngIf="(asegurado?.parametroEstadoId === 2 || asegurado?.parametroEstadoId === 3) && (asegurado?.parametroTipoBeneficiario !== 14 || asegurado?.fechaFinLaboral !== null)">
+              <label>{{ asegurado?.fechaFinLaboral | date:'dd/MM/yyyy' }}</label>
+            </div>
+
+            <div class="label-field col-2" title="Fecha Fin Cesantia"
+              *ngIf="(asegurado?.parametroEstadoId === 2 || asegurado?.parametroEstadoId === 3) && (asegurado?.parametroTipoBeneficiario !== 14 || asegurado?.fechaFinLaboral  !== null)">
+              <i class="pi pi-calendar-times lbl-icon-secondary"></i>
+            </div>
+            <div class="label-value col-10" title="Fecha Fin Cesantia"
+              *ngIf="(asegurado?.parametroEstadoId === 2 || asegurado?.parametroEstadoId === 3) && (asegurado?.parametroTipoBeneficiario !== 14 || asegurado?.fechaFinLaboral  !== null)">
+              <label>{{ getConclusionCesantia(asegurado?.fechaFinLaboral) | date:'dd/MM/yyyy'}}</label>
+            </div>
+
+            <div class="label-field col-2" *ngIf="asegurado?.parametroTipoParentescoId === '1'" title="Regional">
+              <i class="pi pi-map-marker lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" *ngIf="asegurado?.parametroTipoParentescoId === '1'" title="Regional">
+              <label>{{ asegurado?.ubicacion }}</label>
+            </div>
+
+            <div class="label-field col-2">
+              <i class="pi pi-building lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Centro Médico">
+              <label>{{ asegurado?.centroMedico }}</label>
+            </div>
+
+            <div class="label-field col-2">
+              <i class="pi pi-id-card lbl-icon"></i>
+            </div>
+            <div class="label-value col-10" title="Consultorio" style="display: flex; align-items: flex-start;">
+              <label>
+                {{ adscripcion?.consultorio ? adscripcion?.consultorio?.descripcion : 'Consultorio no asignado'}}
+              </label>
+            </div>
+          </div> -->
+        </div>
+
+        <div class="col-12 div-border" *ngIf="asegurado?.parentesco !== 'ID - TITULAR'">
+          <div class="cabecera-flex">
+            <span class="feature-title pl-2">
+              DATOS TITULAR
+            </span>
+            <span class="feature-title pl-2 cursor-pointer" (click)="getActiveTitular()">
+              <i class="pi pi-angle-double-down lbl-icon-cabecera"></i>
+            </span>
+          </div>
+        </div>
+        <div class="col-12" *ngIf="asegurado?.parametroTipoParentescoId !== '1' && activeTitular">
+          <div class="grid">
+            <div class="col-6">
+              <div class="grid">
+                <div class="label-field col-2" title="Titular">
+                  <i class="pi pi-user lbl-icon"></i>
+                </div>
+                <div class="label-value col-10" title="Titular">
+                  <label class="lbl-titular">{{ asegurado?.titular}}</label>
+                </div>
+
+                <div class="label-field col-2" title="Matrícula">
+                  <i class="pi pi-user lbl-icon"></i>
+                </div>
+                <div class="label-value col-10" title="Matrícula">
+                  <label class="lbl-titular">{{ asegurado?.matriculaTitular}}</label>
+                </div>
+
+                <!-- <div class="label-field col-2" title="Documento Identidad Titular">
+                  <i class="pi pi-id-card lbl-icon"></i>
+                </div>
+                <div class="label-value col-10" title="Documento Identidad Titular">
+                  <label>{{ asegurado?.documentoIdentidadTitular}}</label>
+                </div> -->
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="grid">
+                <div class="label-field col-2" title="Tipo Seguro">
+                  <i class="pi pi-slack lbl-icon"></i>
+                </div>
+                <div class="label-value col-10 lbl-titular" title="Tipo Seguro">
+                  <label class="lbl-titular">{{ asegurado?.tipoSeguro}}</label>
+                </div>
+
+                <div class="label-field col-2" title="Estado">
+                  <i class="pi pi-verified lbl-icon"></i>
+                </div>
+                <div class="label-value col-10 lbl-titular" title="Estado">
+                  <label class="txt-alerta"
+                    [style]="{color: asegurado?.estadoTitularId === 1? 'rgb(0, 128, 0)':asegurado?.estadoTitularId === 2? 'rgb(255, 204, 0)': asegurado?.estadoTitularId === 3?'rgb(255, 0, 0)':''}">
+                    {{asegurado?.estadoTitular}}</label>
+                </div>
+
+                <div class="label-field col-2" title="Regional">
+                  <i class="pi pi-map-marker lbl-icon"></i>
+                </div>
+                <div class="label-value col-10 lbl-titular" title="Regional">
+                  <label class="lbl-titular">{{ asegurado?.ubicacion}}</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="asegurado" class="col-4 text-center div-cabecera">
+          <span class="feature-title"><i class="pi pi-briefcase lbl-icon-cabecera"></i> EMPRESA
+            <br>{{asegurado?.nroPatronal}}</span>
+        </div>
+        <div *ngIf="asegurado" class="col-4 text-center div-cabecera">
+          <span class="feature-title"><i class="pi pi-briefcase lbl-icon-cabecera"></i> RAZÓN SOCIAL
+            <br>{{asegurado?.razonSocial}}</span>
+        </div>
+        <!-- <div *ngIf="asegurado" class="col-3 text-center div-cabecera" style="border: 1px solid #dcdcdc;" [style]="{background: 
+              asegurado?.parametroEstadoEmpresaId === 1? 'rgb(0, 128, 0)' : 
+              asegurado?.parametroEstadoEmpresaId === 2? 'rgb(255, 204, 0)' : '
+              rgb(255, 0, 0)'}">
+          <span class="feature-title"><label class="txt-alerta"
+              [style]="{color: asegurado?.parametroEstadoEmpresaId===1 ?'aliceblue': '#495057'}">
+              {{
+              asegurado?.parametroEstadoEmpresaId===1 ?'ACTIVO':
+              asegurado?.parametroEstadoEmpresaId===2 ? 'BAJA TEMPORAL':'BAJA DEFINITIVA'}}
+            </label></span>
+        </div> -->
+        <div *ngIf="asegurado" class="col-4 text-center div-cabecera" style="border: 1px solid #dcdcdc;"
+          [style]="{background: asegurado?.estadoEmpresa === 'AL DÍA'? 'rgb(0, 128, 0)' : 'rgb(255, 0, 0)'}">
+          <span class="feature-title"><label class="txt-alerta" style="color:aliceblue">
+              {{ asegurado?.estadoEmpresa}}</label></span>
+        </div>
+        <!-- <div *ngIf="asegurado && asegurado?.parametroTipoSeguroId === 2 || asegurado?.parametroTipoSeguroId === 8">
+          <p-table [resizableColumns]="false" [value]="[asegurado]">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center" style="width: 30%;">Razón Social</th>
+                <th class="text-center" style="width: 15%;">Sector</th>
+                <th class="text-center" style="width: 10%;">Matricula Aportante</th>
+                <th class="text-center" style="width: 15%;">Ultimo Mes Aporte</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-asegurado>
+              <tr>
+                <td class="text-center" style="width: 30%;">{{ asegurado?.razonSocial}}</td>
+                <td class="text-center" style="width: 15%;">{{ asegurado?.sector }}</td>
+                <td class="text-center" style="width: 10%;">{{ asegurado?.matriculaTitular }}</td>
+                <td class="text-center" style="width: 15%;">{{ ultimoAporteVoluntarioAbogado }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div> -->
+
+        <!-- <div class="col-12 div-border"
+          *ngIf="asegurado && asegurado?.parametroSectorId  !== 4 && asegurado?.parametroTipoSeguroId !== 2 && asegurado?.parametroTipoSeguroId !== 8">
+          <p-table [resizableColumns]="false" [value]="[asegurado]">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center" style="width: 43%;">Razón Social</th>
+                <th class="text-center" style="width: 19%;">Sector</th>
+                <th class="text-center" style="width: 14%;">Tasa</th>
+                <th class="text-center" style="width: 24%;">Ultimo Mes Aporte</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-asegurado>
+              <tr>
+                <td class="text-center" style="width: 43%;">{{ asegurado?.razonSocial}}</td>
+                <td class="text-center" style="width: 19%;">{{ asegurado?.sector }}</td>
+                <td class="text-center" style="width: 14%;">{{ asegurado?.tasa }}%</td>
+                <td class="text-center" style="width: 24%;">{{ asegurado?.ultimoAporte }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div> -->
+        <!-- <div class="col-12 div-border"
+          *ngIf="asegurado && asegurado?.parametroSectorId === 4 && asegurado?.parametroTipoSeguroId !== 2 && asegurado?.parametroTipoSeguroId !== 8">
+          <p-table [resizableColumns]="false" [value]="[asegurado]">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center" style="width: 45%;">Razón Social</th>
+                <th class="text-center" style="width: 35%;">Sector</th>
+                <th class="text-center" style="width: 20%;">Tasa</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-asegurado>
+              <tr>
+                <td class="text-center" style="width: 45%;">{{ asegurado?.razonSocial}}</td>
+                <td class="text-center" style="width: 35%;">{{ asegurado?.sector }}</td>
+                <td class="text-center" style="width: 20%;">{{ asegurado?.tasa }}%</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+  <div class="content-section implementation form-card" *ngIf="reserva">
+    <div class="text-right" *ngIf="!viewUserCreacion">
+      <p-button icon="pi pi-info-circle" (onClick)="viewUserCreation()"></p-button>
+    </div>
+    <div class="grid div-border" *ngIf="viewUserCreacion">
+      <div class="text-center col-12">
+        <span class="txt-creacion">Atención creada por:</span>
+      </div>
+      <div class="label-field-user col-3">
+        <label>Usuario:</label>
+      </div>
+      <div class="label-value-user col-3">
+        <label>{{ dataUserCreation?.usuarioCreacion}}</label>
+      </div>
+
+      <div class="label-field-user col-2">
+        <label>Fecha:</label>
+      </div>
+      <div class="label-value-user col-4">
+        <label>{{ dataUserCreation?.fechaCreacion | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+      </div>
+
+      <div class="text-center col-12" *ngIf="viewUserCreacion && reserva?.validadoVigencia">
+        <span class="txt-creacion">Validado por:</span>
+      </div>
+      <div class="label-field-user col-3" *ngIf="viewUserCreacion && reserva?.validadoVigencia">
+        <label>Usuario:</label>
+      </div>
+      <div class="label-value-user col-3" *ngIf="viewUserCreacion && reserva?.validadoVigencia">
+        <label>{{ reserva?.usuarioVigencia}}</label>
+      </div>
+
+      <div class="label-field-user col-2" *ngIf="viewUserCreacion && reserva?.validadoVigencia">
+        <label>Fecha:</label>
+      </div>
+      <div class="label-value-user col-4" *ngIf="viewUserCreacion && reserva?.validadoVigencia">
+        <label>{{ reserva?.fechaValidacionVigencia | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+      </div>
+
+      <div class="text-center col-12" *ngIf="viewUserCreacion && reserva?.tipoReprogramacion === 3">
+        <span class="txt-creacion">Reprogramado por:</span>
+      </div>
+      <div class="label-field-user col-3" *ngIf="viewUserCreacion && reserva?.tipoReprogramacion === 3">
+        <label>Usuario:</label>
+      </div>
+      <div class="label-value-user col-3" *ngIf="viewUserCreacion && reserva?.tipoReprogramacion === 3">
+        <label>{{ dataUserCreation?.usuarioReprogramacion}}</label>
+      </div>
+
+      <div class="label-field-user col-2" *ngIf="viewUserCreacion && reserva?.tipoReprogramacion === 3">
+        <label>Fecha:</label>
+      </div>
+      <div class="label-value-user col-4" *ngIf="viewUserCreacion && reserva?.tipoReprogramacion === 3">
+        <label>{{ dataUserCreation?.fechaReprogramacion | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="primary w-full" icon="pi pi-save" label="Cancelar" (click)="close(false)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

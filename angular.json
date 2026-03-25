@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "projects": {
+    "modules-almacenes": {
+      "projectType": "library",
+      "root": "libs/modules/almacenes",
+      "sourceRoot": "libs/modules/almacenes/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/almacenes"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/almacenes/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/almacenes/src/**/*.ts",
+              "libs/modules/almacenes/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-cita-medica": {
+      "projectType": "library",
+      "root": "libs/modules/cita-medica",
+      "sourceRoot": "libs/modules/cita-medica/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/cita-medica"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/cita-medica/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/cita-medica/src/**/*.ts",
+              "libs/modules/cita-medica/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-facturacion": {
+      "projectType": "library",
+      "root": "libs/modules/facturacion",
+      "sourceRoot": "libs/modules/facturacion/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/facturacion"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/facturacion/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/facturacion/src/**/*.ts",
+              "libs/modules/facturacion/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-recursos-humanos": {
+      "projectType": "library",
+      "root": "libs/modules/recursos-humanos",
+      "sourceRoot": "libs/modules/recursos-humanos/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/recursos-humanos"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/recursos-humanos/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/recursos-humanos/src/**/*.ts",
+              "libs/modules/recursos-humanos/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-residencia-asso": {
+      "projectType": "library",
+      "root": "libs/modules/residencia-asso",
+      "sourceRoot": "libs/modules/residencia-asso/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/residencia-asso"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/residencia-asso/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/residencia-asso/src/**/*.ts",
+              "libs/modules/residencia-asso/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-usuario": {
+      "projectType": "library",
+      "root": "libs/modules/usuario",
+      "sourceRoot": "libs/modules/usuario/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/usuario"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/usuario/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/usuario/src/**/*.ts",
+              "libs/modules/usuario/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "modules-vigencia": {
+      "projectType": "library",
+      "root": "libs/modules/vigencia",
+      "sourceRoot": "libs/modules/vigencia/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/modules/vigencia"
+          ],
+          "options": {
+            "jestConfig": "libs/modules/vigencia/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/modules/vigencia/src/**/*.ts",
+              "libs/modules/vigencia/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    },
+    "plataforma": {
+      "projectType": "application",
+      "root": "apps/plataforma",
+      "sourceRoot": "apps/plataforma/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "outputs": [
+            "{options.outputPath}"
+          ],
+          "options": {
+            "outputPath": "dist/apps/plataforma",
+            "allowedCommonJsDependencies": [
+              "chart.js"
+            ],
+            "index": "apps/plataforma/src/index.html",
+            "main": "apps/plataforma/src/main.ts",
+            "polyfills": "apps/plataforma/src/polyfills.ts",
+            "tsConfig": "apps/plataforma/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "apps/plataforma/src/favicon.ico",
+              "apps/plataforma/src/assets"
+            ],
+            "styles": [
+              "apps/plataforma/src/styles.scss",
+              "node_modules/font-awesome/css/font-awesome.min.css",
+              "node_modules/ngx-toastr/toastr.css"
+            ],
+            "scripts": [
+              "node_modules/quill/dist/quill.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/plataforma/src/environments/environment.ts",
+                  "with": "apps/plataforma/src/environments/environment.prod.ts"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "production": {
+              "browserTarget": "plataforma:build:production"
+            },
+            "development": {
+              "browserTarget": "plataforma:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "plataforma:build"
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "apps/plataforma/src/**/*.ts",
+              "apps/plataforma/src/**/*.html"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/apps/plataforma"
+          ],
+          "options": {
+            "jestConfig": "apps/plataforma/jest.config.js",
+            "passWithNoTests": true
+          }
+        }
+      },
+      "tags": []
+    },
+    "plataforma-e2e": {
+      "root": "apps/plataforma-e2e",
+      "sourceRoot": "apps/plataforma-e2e/src",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@nrwl/cypress:cypress",
+          "options": {
+            "cypressConfig": "apps/plataforma-e2e/cypress.json",
+            "devServerTarget": "plataforma:serve:development"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "plataforma:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "outputs": [
+            "{options.outputFile}"
+          ],
+          "options": {
+            "lintFilePatterns": [
+              "apps/plataforma-e2e/**/*.{js,ts}"
+            ]
+          }
+        }
+      },
+      "tags": [],
+      "implicitDependencies": [
+        "plataforma"
+      ]
+    },
+    "shared-components": {
+      "projectType": "library",
+      "root": "libs/shared/components",
+      "sourceRoot": "libs/shared/components/src",
+      "prefix": "pgr-cns",
+      "architect": {
+        "test": {
+          "builder": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/shared/components"
+          ],
+          "options": {
+            "jestConfig": "libs/shared/components/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/shared/components/src/**/*.ts",
+              "libs/shared/components/src/**/*.html"
+            ]
+          }
+        }
+      },
+      "tags": []
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}

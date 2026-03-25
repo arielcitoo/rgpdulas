@@ -1,0 +1,159 @@
+// Estilos para las tarjetas de rehabilitación expandibles
+.reha-card {
+  margin-bottom: 1rem;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.reha-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid transparent;
+
+  &:hover {
+    background-color: #e9ecef;
+  }
+
+  &.expanded {
+    background-color: #3e6890;
+    color: white;
+    border-bottom-color: #3e6890;
+
+    .lbl-icon {
+      color: white;
+    }
+
+    .lbl-prompt {
+      color: #e3f2fd;
+    }
+
+    .lbl-value {
+      color: white;
+      font-weight: 500;
+    }
+  }
+}
+
+.reha-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  flex: 1;
+  align-items: center;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 24px;
+  overflow: hidden;
+
+  .lbl-value {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.lbl-icon {
+  color: #6c757d;
+  font-size: 1rem;
+  transition: color 0.3s ease;
+}
+
+.lbl-prompt {
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.lbl-value {
+  color: #212529;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(0, 123, 255, 0.1);
+  transition: all 0.3s ease;
+
+  i {
+    font-size: 1.2rem;
+    color: #007bff;
+    transition: all 0.3s ease;
+  }
+
+  .reha-header.expanded & {
+    background-color: rgba(255, 255, 255, 0.2);
+    
+    i {
+      color: white;
+    }
+  }
+}
+
+.reha-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out;
+  background-color: white;
+
+  &.expanded {
+    max-height: 1000px;
+    padding: 1rem;
+    border-top: 1px solid #e9ecef;
+  }
+}
+
+// Responsividad
+@media (max-width: 768px) {
+  .reha-header {
+    padding: 0.75rem;
+  }
+
+  .reha-info {
+    gap: 0.75rem;
+  }
+
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .lbl-prompt, .lbl-value {
+    font-size: 0.85rem;
+  }
+}

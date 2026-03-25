@@ -1,0 +1,106 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="tipoRegistro">Tipo Registro:</label>
+        <p-dropdown [options]="paramTipoRegistro" placeholder="Seleccione el tipo registro"
+          formControlName="tipoRegistro" id="tipoRegistro" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [cnsValidator]="f.tipoRegistro.errors && f.tipoRegistro.errors.required">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Nombres</span>
+        <input pInputText type="text" class="p-ef" formControlName="nombres" tabindex="102"
+          [cnsValidator]="f.nombres.errors && f.nombres.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Paterno</span>
+        <input pInputText type="text" class="p-ef" formControlName="paterno" tabindex="102"
+          [cnsValidator]="f.paterno.errors && f.paterno.errors.required" (blur)="blurPaterno()">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Materno</span>
+        <input pInputText type="text" class="p-ef" formControlName="materno" tabindex="102"
+          [cnsValidator]="f.materno.errors && f.materno.errors.required" (blur)="blurMaterno()">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <div class="grid" style="padding-top: 6px;">
+          <div class="col-12">
+            <span class="label-form">Documento Identidad</span>
+          </div>
+          <div class="col-9">
+            <input pInputText type="text" class="p-ef" formControlName="documentoIdentidad" tabindex="102"
+              [cnsValidator]="f.documentoIdentidad.errors && f.documentoIdentidad.errors.required">
+          </div>
+          <div class="col-3">
+            <p-dropdown [options]="extensiones" placeholder="Extensión" formControlName="extension" id="extension"
+              class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+              [cnsValidator]="f.extension.errors && f.extension.errors.required">
+            </p-dropdown>
+          </div>
+        </div>
+      </div>
+
+      <div class="field col-12 md:col-6 lg:col-3 xl:col-3 inputFilter">
+        <label class="label-form" for="sexo">Sexo:</label>
+        <p-dropdown [options]="paramSexo" placeholder="Seleccione el sexo" formControlName="sexo" id="sexo"
+          class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.sexo.errors && f.sexo.errors.required">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-6 lg:col-3 xl:col-3">
+        <label class="label-form">Fecha Nacimiento</label>
+        <p-calendar formControlName="fechaNacimiento"
+          [cnsValidator]="f.fechaNacimiento.errors && f.fechaNacimiento.errors.required" dateFormat="dd-mm-yy"
+          [showIcon]="true" [maxDate]="maxDate"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Celular</span>
+        <input pInputText type="text" class="p-ef" formControlName="celular" tabindex="102"
+          [cnsValidator]="f.celular.errors && f.celular.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Correo</span>
+        <input pInputText type="text" class="p-ef" formControlName="correo" tabindex="102"
+          [cnsValidator]="f.correo.errors && f.correo.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Dirección</span>
+        <textarea pInputTextarea class="p-ef" formControlName="direccion" tabindex="102"
+          [cnsValidator]="f.direccion.errors && f.direccion.errors.required"></textarea>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Observación</span>
+        <textarea pInputTextarea class="p-ef" formControlName="observacion" tabindex="102"
+          [cnsValidator]="f.observacion.errors && f.observacion.errors.required"></textarea>
+      </div>
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

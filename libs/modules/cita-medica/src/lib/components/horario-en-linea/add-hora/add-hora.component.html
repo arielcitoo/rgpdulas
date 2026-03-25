@@ -1,0 +1,46 @@
+<!-- VIEW ADD-HORA 
+================================== -->
+<p-dialog [(visible)]="state" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+    [style]="{width: '40vw', height:'auto'}" header="Agregar Hora en Línea" (onHide)="close()" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+
+    <!-- BODY -->
+    <ng-template pTemplate="content">
+        <div class="card">
+            <div class="grid">
+                <!-- IMG -->
+                <div class="col-12 md:col-6 text-center">
+                    <div class="p-5">
+                        <img alt="Card" src="assets/layout/images/img-defecto.png" />
+                    </div>
+                    <hr>
+                    <h5>{{consultorio.consultorioDescripcion}}</h5>
+                    {{consultorio.nombres}}
+                </div>
+                <!-- HORAS DISPONIBLES -->
+                <div class="col-12 md:col-6">
+                    <div class="card mt-2">
+                        <label class="label-form">Horas Disponibles</label>
+                        <ng-container *ngFor="let horario of horarios">
+                            <h5>{{horario.descripcion}}</h5>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <ng-container *ngFor="let hora of horario.horas">
+                                    <div class="hora-btn" [class.selected]="isHoraSelected(hora)"
+                                        (click)="toggleHora(hora)">
+                                        {{ hora.inicioDetalle }}
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="flex justify-content-center">
+                <button pButton type="button" class="p-button-success" icon="pi pi-check" label="Aceptar"
+                    (click)="aceptar()" style="width: 200px;"></button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

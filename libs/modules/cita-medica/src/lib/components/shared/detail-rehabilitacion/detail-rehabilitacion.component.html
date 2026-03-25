@@ -1,0 +1,285 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': action===1 ? '50vw' : '90vw', '540px': '100vw'}"
+  [style]="{width: action===1 ? '45vw' : '80vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+  styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+  [draggable]="false" [resizable]="false">
+  <br>
+  <div class="grid">
+    <div [ngClass]="action === 2 ? 'col-12 md:col-6 lg:col-6 xl:col-6' : ' col-12'">
+      <div>
+        <i class="pi pi-user lbl-icon"></i>
+        <span class="lbl-prompt">Paciente:</span>
+        <span class="lbl-value">{{data?.asegurado?.nombres}} {{data?.asegurado?.paterno}}
+          {{data?.asegurado?.materno}}</span>
+      </div>
+      <div>
+        <i class="pi pi-building lbl-icon"></i>
+        <span class="lbl-prompt">Consultorio:</span>
+        <span class="lbl-value">{{data?.consultorio}}</span>
+      </div>
+      <div>
+        <i class="pi pi-calendar lbl-icon"></i>
+        <span class="lbl-prompt">Programaciones:</span>
+        <span class="lbl-value">{{data?.cantidadProgramaciones}}</span>
+      </div>
+      <br>
+
+      <p-table #dt1 [value]="data?.reservas" dataKey="reservaId" [showCurrentPageReport]="true" [loading]="loadingGrid"
+        *ngIf="data?.reservas?.length > 0" selectionMode="multiple" [(selection)]="selectedReservas"
+        scrollHeight="calc(100vh - 420px)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-center">
+              <p-checkbox [(ngModel)]="selectAll" (onChange)="onSelectAllChange($event)" [binary]="true"></p-checkbox>
+            </th>
+            <th class="text-center">Sesiones</th>
+            <th class="text-center">Fecha</th>
+            <th class="text-center">Hora</th>
+            <th class="text-center">Estado</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr [pSelectableRow]="item" [pSelectableRowDisabled]="!isReservaHabilitada(item)" [ngClass]="{
+                       'tr-reserva-ventanilla':  item?.estadoReservaId === 1 ,
+                       'tr-verificado': item?.estadoReservaId === 2,
+                       'tr-atendido':  item?.estadoReservaId === 3,
+                       'tr-no-atendido':  item?.estadoReservaId === 4
+                   }">
+            <td class="text-center">
+              <i *ngIf="selectedReservas.includes(item)" class="pi pi-check check-icon"></i>
+            </td>
+            <td class="text-center">{{item.numeroSesion}}/{{data?.cantidadProgramaciones}}</td>
+            <td class="text-center">{{ item.fechaReserva ? ((item.fechaReserva | date:'EEEE':'es-ES')?.toUpperCase() + '
+              - '
+              + (item.fechaReserva | date:'dd/MM/yyyy')) : '' }}</td>
+            <td class="text-center">{{item.horaInicio}}</td>
+            <td class="text-center">{{getEstadoDescripcion(item.estadoReservaId)}}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="col-12 md:col-6 lg:col-6 xl:col-6 text-center" *ngIf="action === 2">
+      <span class=" feature-title" *ngIf="data">{{data?.consultorio}} - {{data?.medico}}</span>
+      <div class="grid">
+        <div class="col-12"
+          style="display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <button pButton type="button" class="Secondary" icon="pi pi-angle-double-down" (click)="addDay(0)"></button>
+          <button pButton type="button" class="Secondary" icon="pi pi-angle-double-left" (click)="addDay(-1)"></button>
+          <div style="display: flex; justify-content: center; gap: 12px;">
+            <div *ngFor="let dia of semanaActual"
+              style="display: flex; flex-direction: column; align-items: center; min-width: 32px;">
+              <span style="font-weight: bold; font-size: 1.1em;">{{ dia.nombre }}</span>
+              <span style="font-size: 1.1em;">{{ dia.fecha }}</span>
+            </div>
+          </div>
+          <button pButton type="button" class="Secondary" icon="pi pi-angle-double-right" (click)="addDay(1)"></button>
+          <div>
+            <p-calendar [(ngModel)]="fechaReserva" dateFormat="dd-mm-yy" [showIcon]="true" id="fecha" [showIcon]="true"
+              icon="pi pi-calendar" (onSelect)="selectDate()" inputId="inputFechaReserva">
+            </p-calendar>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><label>Horarios de Atención:</label>
+        </div>
+        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+          <div class="div-border p-1">
+            <div *ngFor="let hor of horarios">
+              <span>{{ hor.descripcion }} </span>
+              <span>[{{ getDiasMarcados(hor?.diasAtencion) }}]</span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p-table #dt1 [value]="horas" dataKey="id" [rows]="10" [showCurrentPageReport]="true" [loading]="loadingGrid"
+        *ngIf="data && horarios?.length > 0" scrollHeight="calc(100vh - 425px)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-center" style="width: 5.5%;">N°</th>
+            <th class="text-center" style="width: 13.5%;" *ngFor="let dia of semanaActual">
+              {{ dia.nombre }} - {{ dia.fecha }}
+            </th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-item>
+          <tr [pSelectableRow]="item">
+            <td class="text-center">
+              <span class="p-column-title"><b>N° Ficha</b></span><span style="font-weight: bold;">{{
+                item?.isAdicional?
+                'Extra' : item?.inicioDetalle }}</span>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>LUN</b></span>
+              <ng-container *ngFor="let lun of getDiaSemana(item, 'Monday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': lun.isInhabilitado,
+                        'ficha-fecha-pasada': !lun.isInhabilitado && lun.isFechaPasada,
+                        'ficha-full': !lun.isInhabilitado && !lun.isFechaPasada && lun.cantidadAtenciones === lun.fichasAsignadas,
+                        'ficha-selectable': !lun.isInhabilitado && !lun.isFechaPasada && lun.fichasAsignadas < lun.cantidadAtenciones && !lun.selected,
+                        'ficha-selected': !lun.isInhabilitado && lun.selected
+                      }" (click)="selectFicha(lun)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="lun.fichasAsignadas === lun.cantidadAtenciones || !lun.habilitado || lun.isInhabilitado"
+                  [pTooltip]="lun.isInhabilitado ? lun.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="lun.isInhabilitado">
+                    {{ lun.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!lun.isInhabilitado">{{ lun.fichasAsignadas }}/{{lun.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>MAR</b></span>
+              <ng-container *ngFor="let mar of getDiaSemana(item, 'Tuesday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': mar.isInhabilitado,
+                        'ficha-fecha-pasada': !mar.isInhabilitado && mar.isFechaPasada,
+                        'ficha-full': !mar.isInhabilitado && !mar.isFechaPasada && mar.cantidadAtenciones === mar.fichasAsignadas,
+                        'ficha-selectable': !mar.isInhabilitado && !mar.isFechaPasada && mar.fichasAsignadas < mar.cantidadAtenciones && !mar.selected,
+                        'ficha-selected': !mar.isInhabilitado && mar.selected
+                      }" (click)="selectFicha(mar)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="mar.fichasAsignadas === mar.cantidadAtenciones || !mar.habilitado || mar.isInhabilitado"
+                  [pTooltip]="mar.isInhabilitado ? mar.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="mar.isInhabilitado">
+                    {{ mar.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!mar.isInhabilitado">{{ mar.fichasAsignadas }}/{{mar.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>MIE</b></span>
+              <ng-container *ngFor="let mie of getDiaSemana(item, 'Wednesday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': mie.isInhabilitado,
+                        'ficha-fecha-pasada': !mie.isInhabilitado && mie.isFechaPasada,
+                        'ficha-full': !mie.isInhabilitado && !mie.isFechaPasada && mie.cantidadAtenciones === mie.fichasAsignadas,
+                        'ficha-selectable': !mie.isInhabilitado && !mie.isFechaPasada && mie.fichasAsignadas < mie.cantidadAtenciones && !mie.selected,
+                        'ficha-selected': !mie.isInhabilitado && mie.selected
+                      }" (click)="selectFicha(mie)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="mie.fichasAsignadas === mie.cantidadAtenciones || !mie.habilitado || mie.isInhabilitado"
+                  [pTooltip]="mie.isInhabilitado ? mie.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="mie.isInhabilitado">
+                    {{ mie.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!mie.isInhabilitado">{{mie.fichasAsignadas}}/{{ mie.cantidadAtenciones }}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>JUE</b></span>
+              <ng-container *ngFor="let jue of getDiaSemana(item, 'Thursday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': jue.isInhabilitado,
+                        'ficha-fecha-pasada': !jue.isInhabilitado && jue.isFechaPasada,
+                        'ficha-full': !jue.isInhabilitado && !jue.isFechaPasada && jue.cantidadAtenciones === jue.fichasAsignadas,
+                        'ficha-selectable': !jue.isInhabilitado && !jue.isFechaPasada && jue.fichasAsignadas < jue.cantidadAtenciones && !jue.selected,
+                        'ficha-selected': !jue.isInhabilitado && jue.selected
+                      }" (click)="selectFicha(jue)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="jue.fichasAsignadas === jue.cantidadAtenciones || !jue.habilitado || jue.isInhabilitado"
+                  [pTooltip]="jue.isInhabilitado ? jue.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="jue.isInhabilitado">
+                    {{ jue.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!jue.isInhabilitado">{{ jue.fichasAsignadas }}/{{jue.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>VIE</b></span>
+              <ng-container *ngFor="let vie of getDiaSemana(item, 'Friday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': vie.isInhabilitado,
+                        'ficha-fecha-pasada': !vie.isInhabilitado && vie.isFechaPasada,
+                        'ficha-full': !vie.isInhabilitado && !vie.isFechaPasada && vie.cantidadAtenciones === vie.fichasAsignadas,
+                        'ficha-selectable': !vie.isInhabilitado && !vie.isFechaPasada && vie.fichasAsignadas < vie.cantidadAtenciones && !vie.selected,
+                        'ficha-selected': !vie.isInhabilitado && vie.selected
+                      }" (click)="selectFicha(vie)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="vie.fichasAsignadas === vie.cantidadAtenciones || !vie.habilitado || vie.isInhabilitado"
+                  [pTooltip]="vie.isInhabilitado ? vie.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="vie.isInhabilitado">
+                    {{ vie.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!vie.isInhabilitado">{{ vie.fichasAsignadas }}/{{vie.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>SAB</b></span>
+              <ng-container *ngFor="let sab of getDiaSemana(item, 'Saturday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': sab.isInhabilitado,
+                        'ficha-fecha-pasada': !sab.isInhabilitado && sab.isFechaPasada,
+                        'ficha-full': !sab.isInhabilitado && !sab.isFechaPasada && sab.cantidadAtenciones === sab.fichasAsignadas,
+                        'ficha-selectable': !sab.isInhabilitado && !sab.isFechaPasada && sab.fichasAsignadas < sab.cantidadAtenciones && !sab.selected,
+                        'ficha-selected': !sab.isInhabilitado && sab.selected
+                      }" (click)="selectFicha(sab)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="sab.fichasAsignadas === sab.cantidadAtenciones || !sab.habilitado || sab.isInhabilitado"
+                  [pTooltip]="sab.isInhabilitado ? sab.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="sab.isInhabilitado">
+                    {{ sab.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!sab.isInhabilitado">{{ sab.fichasAsignadas }}/{{sab.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+            <td class="text-center td-prog-rehabilitacion">
+              <span class="p-column-title"><b>DOM</b></span>
+              <ng-container *ngFor="let dom of getDiaSemana(item, 'Sunday')">
+                <button [ngClass]="{
+                        'ficha-inhabilitada': dom.isInhabilitado,
+                        'ficha-fecha-pasada': !dom.isInhabilitado && dom.isFechaPasada,
+                        'ficha-full': !dom.isInhabilitado && !dom.isFechaPasada && dom.cantidadAtenciones === dom.fichasAsignadas,
+                        'ficha-selectable': !dom.isInhabilitado && !dom.isFechaPasada && dom.fichasAsignadas < dom.cantidadAtenciones && !dom.selected,
+                        'ficha-selected': !dom.isInhabilitado && dom.selected
+                      }" (click)="selectFicha(dom)"
+                  style="width: 100%; padding: 8px; margin: 2px; text-align: center; cursor: pointer;"
+                  [disabled]="dom.fichasAsignadas === dom.cantidadAtenciones || !dom.habilitado || dom.isInhabilitado"
+                  [pTooltip]="dom.isInhabilitado ? dom.motivoInhabilitacion : ''"
+                  tooltipPosition="top">
+                  <span *ngIf="dom.isInhabilitado">
+                    {{ dom.isInhabilitado? ' Inhabilitado':'' }}<br>
+                  </span>
+                  <span *ngIf="!dom.isInhabilitado">{{ dom.fichasAsignadas }}/{{dom.cantidadAtenciones}}</span>
+                </button>
+              </ng-container>
+            </td>
+
+            <span class="p-column-title">
+              <div class="rowspan"></div>
+            </span>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" [label]="buttonLabel"
+          [disabled]="validateButton()" (click)="confirm()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

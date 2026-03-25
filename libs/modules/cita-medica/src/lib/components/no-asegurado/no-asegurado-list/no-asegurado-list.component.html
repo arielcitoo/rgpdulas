@@ -1,0 +1,73 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">No Asegurados</span>
+  </div>
+</div>
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+      <div>
+        <input type="text" pInputText placeholder="Buscar" [(ngModel)]="search" (keyup.enter)="getData(1, 10)" />
+      </div>
+    </p-menubar>
+  </div>
+</div>
+
+<div class="content-section implementation form-card">
+  <div class="grid p-mt-1">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+          selectionMode="single" (onRowSelect)="onRowSelect()" (onRowUnselect)="onRowUnselect()" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped" [(selection)]="selectedItem">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Nombres</th>
+              <th class="text-center">Paterno</th>
+              <th class="text-center">Materno</th>
+              <th class="text-center">C.I.</th>
+              <th class="text-center">Fecha Registro</th>
+              <th class="text-center">Tipo Registro</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td>
+                <span class="p-column-title"><b>Nombres</b></span>{{ item?.nombres}}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Paterno</b></span>{{ item?.paterno}}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Materno</b></span>{{ item?.materno}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>C.I.</b></span>{{ item?.documentoIdentidad +' '+ item?.extension }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Fecha Registro</b></span>{{ item?.fechaRegistro | date : 'dd/MM/yyyy'}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Tipo Registro</b></span>
+                {{ item?.tipoRegistro == 1? "Atención Particular":
+                item?.tipoRegistro == 2? "Convenio": "" }}
+              </td>
+              <span class="p-column-title">
+                <div class="rowspan"></div>
+              </span>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>
+
+<pgr-cns-no-asegurado-form [toggle]="openForm" [data]="dataForm" [params]="params" (onClosed)="handleCloseForm($event)">
+</pgr-cns-no-asegurado-form>

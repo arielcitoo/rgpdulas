@@ -1,0 +1,48 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '50vw', '640px': '100vw'}"
+  [style]="{width: '40vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form" for="centroMedico">Centro Médico:</label>
+        <p-dropdown [options]="centrosMedicos" placeholder="Seleccione un centro médico"
+          formControlName="centroMedicoId" id="centroMedico" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [cnsValidator]="f.centroMedicoId.errors && f.centroMedicoId.errors.required"
+          (onChange)="onChangeCentroMedico()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form" for="consultorio">Consultorio:</label>
+        <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio" formControlName="consultorioId"
+          id="consultorio" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioId.errors && f.consultorioId.errors.required" (onChange)="onChangeConsultorio()"
+          [filter]="true">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter"
+        *ngIf="adscripcion?.consultorioId> 0 && adscripcion?.consultorioId !== f.consultorioId.value">
+        <label class="label-form" for="consultorio">Razón del cambio:</label>
+        <textarea pInputTextarea class="p-ef" formControlName="observacion" tabindex="102"
+          [cnsValidator]="f.observacion.errors && f.observacion.errors.required"></textarea>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

@@ -1,0 +1,40 @@
+.img {
+    height: 140px;
+    width: 140px;
+}
+
+.img IMG {
+    // border: 1px solid #AFAFAF;
+    height: 100%;
+    width: auto;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 2rem;
+}
+
+@media only screen and (min-width: 1321px) and (max-width: 1450px) {
+    .img {
+        height: 120px !important;
+        width: 120px !important;
+    }
+
+}
+
+@media only screen and (min-width: 944px) and (max-width: 1320px) {
+    .img {
+        height: 115px !important;
+        width: 115px !important;
+    }
+
+}
+
+@media only screen and (min-width: 800px) and (max-width: 943px) {
+    .img {
+        height: 100px !important;
+        width: 100px !important;
+    }
+}
+
+.field-content {
+    margin-bottom: 0.6rem;
+}

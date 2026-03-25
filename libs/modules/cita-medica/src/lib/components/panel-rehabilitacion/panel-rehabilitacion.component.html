@@ -1,0 +1,378 @@
+<div class="grid">
+  <div class="col-12 text-center">
+    <span class="feature-title">ADMINISTRACIÓN DE PROGRAMACIONES REHABILITACIÓN</span>
+    <div class="grid">
+      <div class="col-6 text-right" *ngIf="regionales.length <= 1">
+        <span>Regional: </span>
+        <span style="font-weight: bold;">{{regional?.descripcion}}</span>
+      </div>
+      <div class="col-6" *ngIf="regionales.length > 1">
+        <div class="grid">
+          <div class="col-6"></div>
+          <div class="col-6">
+            <p-dropdown [options]="regionales" [(ngModel)]="regionalSelected" placeholder="Seleccione una regional"
+              (onChange)="onChangeRegional()" [filter]="true" optionLabel="descripcion" optionValue="id">
+            </p-dropdown>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 text-left" *ngIf="centrosMedicos.length <= 1">
+        <span style=" padding-left: 10px;">Centro Médico: </span>
+        <span style="font-weight: bold;">{{centroMedico?.descripcion}}</span>
+      </div>
+      <div class="col-6" *ngIf="centrosMedicos.length > 1">
+        <div class="grid">
+          <div class="col-6">
+            <p-dropdown [options]="centrosMedicos" [(ngModel)]="centroMedicoSelected"
+              placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico()" [filter]="true"
+              optionLabel="descripcion" optionValue="id">
+            </p-dropdown>
+          </div>
+          <div class="col-6"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="grid">
+      <div class="col-2 justify-center align-items-center">
+        <div class="grid align-items-center">
+          <div class="col-4">
+            <p-inputSwitch [(ngModel)]="turnoActive" (onChange)="onChangeTurno()"></p-inputSwitch>
+            <span class="lbl-value" style="margin-left: 10px; margin-bottom: 5px;">Turno:</span>
+          </div>
+          <div class="col-8">
+            <p-dropdown [options]="turnos" [(ngModel)]="turnoSelected" placeholder="Seleccione el turno"
+              (onChange)="onChangeTurno()" optionLabel="descripcion" optionValue="value">
+            </p-dropdown>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-10 text-center">
+        <p-menubar [model]="menuTable">
+        </p-menubar>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="grid">
+  <div class="col-2 xl:col-2 lg:col-2 md:col-2 sm:col-2 text-center">
+    <input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchConsultorio" (keyup)="filterConsultorios()"
+      class="w-full" />
+    <p-table #dt1 [value]="consultorioMedicos" dataKey="keyTable" [rows]="10" [showCurrentPageReport]="true"
+      [loading]="loadingGrid" selectionMode="single" (onRowSelect)="onSelectConsultorio()"
+      [(selection)]="consultorioHorarioSelected" scrollHeight="calc(100vh - 240px)">
+      <ng-template pTemplate="header">
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr [pSelectableRow]="item">
+          <td class="text-center">
+            <span style="font-weight: bold;">{{ item?.consultorio }}</span><br>
+            {{ item?.nombres }}<br>
+            <div *ngFor="let horario of item?.horarios">
+              <span class="lbl-horario">{{horario.descripcion.toUpperCase()}} [{{ getDiasMarcados(horario?.diasAtencion)
+                }}]</span>
+            </div>
+          </td>
+          <span class="p-column-title">
+            <div class="rowspan"></div>
+          </span>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="col-10 xl:col-10 lg:col-10 md:col-10 sm:col-10 text-center">
+    <span class=" feature-title" *ngIf="consultorioHorarioSelected">{{consultorioHorarioSelected?.consultorio}} -
+      {{consultorioHorarioSelected?.nombres}}</span>
+    <div class="grid" *ngIf="consultorioHorarioSelected">
+      <div class="col-12"
+        style="display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <button pButton type="button" class="Secondary" icon="pi pi-angle-double-down" (click)="addDay(0)"></button>
+        <button pButton type="button" class="Secondary" icon="pi pi-angle-double-left" (click)="addDay(-1)"></button>
+        <div style="display: flex; justify-content: center; gap: 12px;">
+          <div *ngFor="let dia of semanaActual"
+            style="display: flex; flex-direction: column; align-items: center; min-width: 32px;">
+            <span style="font-weight: bold; font-size: 1.1em;">{{ dia.nombre }}</span>
+            <span style="font-size: 1.1em;">{{ dia.fecha }}</span>
+          </div>
+        </div>
+        <button pButton type="button" class="Secondary" icon="pi pi-angle-double-right" (click)="addDay(1)"></button>
+        <div>
+          <p-calendar [(ngModel)]="fechaReserva" dateFormat="dd-mm-yy" [showIcon]="true" id="fecha" [showIcon]="true"
+            icon="pi pi-calendar" (onSelect)="selectDate()" inputId="inputFechaReserva">
+          </p-calendar>
+        </div>
+      </div>
+    </div>
+    <p class="lbl-value" *ngIf="consultorioHorarioSelected && horarios?.length === 0">No existe horarios
+      disponibles</p>
+    <input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchAsegurados" (keyup.enter)="filterReservas()"
+      *ngIf="consultorioHorarioSelected && horarios?.length > 0" />
+    <p-table #dt1 [value]="horarios" dataKey="id" [rows]="10" [showCurrentPageReport]="true" [loading]="loadingGrid"
+      [(selection)]="horaSelected" *ngIf="consultorioHorarioSelected && horarios?.length > 0"
+      scrollHeight="calc(100vh - 315px)">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center" style="width: 5.5%;">N°</th>
+          <th class="text-center" style="width: 13.5%;" *ngFor="let dia of semanaActual">
+            {{ dia.nombre }} - {{ dia.fecha }}
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-horario>
+        <tr>
+          <td colspan="8" class="text-center" style=" background-color: #f0f0f0; font-weight: bold;">
+            {{horario.descripcion.toUpperCase()}} [{{ getDiasMarcados(horario?.diasAtencion) }}]
+          </td>
+        </tr>
+        <ng-container *ngFor="let item of horario.horas">
+          <tr [pSelectableRow]="item">
+            <td class="text-center">
+              <span class="p-column-title"><b>N° Ficha</b></span><span style="font-weight: bold;">{{ item?.isAdicional?
+                'Extra' : item?.inicioDetalle }}</span>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'LUN')}">
+              <span class="p-column-title"><b>LUN</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('LUN', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.LUN; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('LUN', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('LUN', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'MAR')}">
+              <span class="p-column-title"><b>MAR</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('MAR', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.MAR; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('MAR', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('MAR', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'MIE')}">
+              <span class="p-column-title"><b>MIE</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('MIE', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.MIE; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('MIE', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('MIE', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'JUE')}">
+              <span class="p-column-title"><b>JUE</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('JUE', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.JUE; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('JUE', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('JUE', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'VIE')}">
+              <span class="p-column-title"><b>VIE</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('VIE', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.VIE; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('VIE', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('VIE', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'SAB')}">
+              <span class="p-column-title"><b>SAB</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('SAB', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.SAB; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('SAB', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('SAB', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+            <td class="text-center td-rehabilitacion"
+              [ngClass]="{'dia-no-disponible': !esDiaValidoParaHorario(horario, 'DOM')}">
+              <span class="p-column-title"><b>DOM</b></span>
+              <div class="tabla-pacientes-dia" *ngIf="!esCeldaInhabilitada('DOM', item?.inicioDetalle, horario, item)">
+                <div *ngFor="let res of item?.reservasPorDia?.DOM; let i = index" [ngClass]="{'fila-seleccionada': res === reservaSeleccionada,
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva === 13,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }" (click)="selectReserva(res)" class="div-reserva">
+                  <div class="lbl-value-rehabilitacion" style="width: 40px;">{{ (i + 1) + '/' + horario.pacientesPorHora
+                    }}</div>
+                  <div class="lbl-value-rehabilitacion text-left" style="flex: 1;">
+                    {{
+                    res?
+                    (res?.nombres + ' ' + (res?.paterno ? res?.paterno : res?.materno))
+                    : item?.inhabilitado === true
+                    ? 'INHABILITADO - ' + item.descripcionInhabilitacion
+                    : ''
+                    }}
+                  </div>
+                </div>
+              </div>
+              <div class="celda-inhabilitada" *ngIf="esCeldaInhabilitada('DOM', item?.inicioDetalle, horario, item)">
+                <div class="texto-inhabilitado">INHABILITADO</div>
+                <div class="motivo-inhabilitacion">{{esCeldaInhabilitada('DOM', item?.inicioDetalle, horario, item)?.descripcion}}</div>
+              </div>
+            </td>
+
+            <span class="p-column-title">
+              <div class="rowspan"></div>
+            </span>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+
+<p-sidebar [(visible)]="fullSideBar" [fullScreen]="true" [baseZIndex]="10000">
+  <h4>&nbsp;</h4>
+  <pgr-cns-pdf-viewer [pdf]="pdf" height="85vh" (onSelectColor)="changeColor()"></pgr-cns-pdf-viewer>
+</p-sidebar>
+
+<pgr-cns-busqueda-reservas [toggle]="openFormBusqueda" [centroMedicoId]="centroMedicoSelected"
+  (onClosed)="handleCloseBusquedaReservas($event)">
+</pgr-cns-busqueda-reservas>
+
+<app-programacion-rehabilitacion [data]="consultorioHorarioSelected" [toggle]="openFormNuevaProgramacion"
+  (onClosed)="handleCloseNuevaProgramacion($event)">
+</app-programacion-rehabilitacion>
+
+<p-toast></p-toast>
+
+<app-detail-reserva [data]="reservaSeleccionada" [consultorioHorario]="consultorioHorarioSelected"
+  [toggle]="openDetailReserva" (onClosed)="handleCloseDetalleReserva($event)">
+</app-detail-reserva>
+
+<app-reprogramacion-reservas [data]="consultorioHorarioSelected" [toggle]="openFormReprogramacion"
+  (onClosed)="handleCloseReprogramacion($event)">
+</app-reprogramacion-reservas>
+
+<app-busqueda-reservas-rehabilitacion [toggle]="openFormBusquedaRehabilitacion" [data]="dataBusquedaRehabilitacion"
+  (onClosed)="handleCloseBusquedaReservasRehabilitacion($event)">
+</app-busqueda-reservas-rehabilitacion>

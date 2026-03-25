@@ -1,0 +1,70 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '60vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="consultorio">Consultorio:</label>
+        <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio" formControlName="consultorioId"
+          id="consultorio" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioId.errors && f.consultorioId.errors.required" (onChange)="onChangeConsultorio()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Fecha Reserva</span>
+        <p-calendar formControlName="fechaReserva"
+          [cnsValidator]="f.fechaReserva.errors && f.fechaReserva.errors.required" dateFormat="dd-mm-yy"
+          [showIcon]="true" (onSelect)="onChangeConsultorio()" [minDate]="minDate"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="consultorio">Medico:</label>
+        <p-dropdown [options]="consultorioHorarios" placeholder="Seleccione un horario"
+          formControlName="consultorioHorarioId" id="consultorio" class="w-full inputfield"
+          optionLabel="horario_descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioHorarioId.errors && f.consultorioHorarioId.errors.required"
+          (onChange)="onChangeConsultorioHorario()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Primera Atención</label><br>
+        <p-inputSwitch formControlName="primeraAtencion"></p-inputSwitch>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value != null)?'':'none'}">
+        <span class="label-form">Estado</span><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+
+    <div class="grid" [style]="{display: f.consultorioId.value>0?'':'none !important'}">
+      <div class="col-12">
+        <span class="label-form">Horarios Disponibles</span>
+      </div>
+      <div class="col-2 content-center" *ngFor="let item of horas">
+        <button pButton type="button" [ngClass]="{'primary': item.selected, 'p-button-outlined': !item.selected}"
+          class="w-70" (click)="assignSchedule(item.id)" label="{{item.horaDisponible}}">
+        </button>
+      </div>
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

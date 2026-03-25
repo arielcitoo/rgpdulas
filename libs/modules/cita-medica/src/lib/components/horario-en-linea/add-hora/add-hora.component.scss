@@ -1,0 +1,22 @@
+.hora-btn {
+    padding: .5rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: .2s;
+    min-width: 80px;
+    text-align: center;
+    font-size: .9rem;
+    background-color: #f8f9fa;
+
+    &:hover {
+        background-color: #e5e7eb;
+    }
+}
+
+.hora-btn.selected {
+    background-color: rgb(0, 121, 107);
+    border-color: rgb(0, 121, 107);
+    color: white;
+}

@@ -1,0 +1,171 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+    [style]="{width: '80vw', height:'auto', minHeight: '600px'}" header="Registro de reprogramación"
+    (onHide)="close(false)" [modal]="true" styleClass="p-fluid" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <div class="grid">
+        <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+            <input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchAsegurados"
+                (keyup.enter)="filterReservas()" *ngIf="listaReservas?.length > 0" />
+            <p-table #dt1 [value]="listaReservas" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+                [loading]="loadingGrid" *ngIf="listaReservas?.length > 0" selectionMode="multiple"
+                [(selection)]="selectedReservas" scrollHeight="calc(100vh - 350px)"
+                (selectionChange)="onSelectionChange($event); changeSelectionReservas();">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 5%">
+                            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                        </th>
+                        <th class="text-center" style="width: 10%;">Nro</th>
+                        <th class="text-center" style="width: 15%;">Hora</th>
+                        <th class="text-center" style="width: 25%;">Codigo</th>
+                        <th class="text-center" style="width: 50%;">Paciente</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                    <tr [pSelectableRow]="item" [ngClass]="{
+                       'tr-reserva-ventanilla':  item?.estadoReservaId === 1 && (item?.tipoReserva < 3 || item?.tipoReserva === 9),
+                       'tr-reservado': item?.estadoReservaId === 1 && item?.tipoReserva === 3,
+                       'tr-verificado': item?.estadoReservaId === 2,
+                       'tr-atendido':  item?.estadoReservaId === 3,
+                       'tr-no-atendido':  item?.estadoReservaId === 4
+                   }" (mouseenter)="item.mostrarEnlaces = true" (mouseleave)="item.mostrarEnlaces = false">
+
+                        <td class="text-center">
+                            <i *ngIf="selectedReservas.includes(item)" class="pi pi-check check-icon"></i>
+                        </td>
+
+                        <td class="text-center"
+                            [ngClass]="{'td-reconsulta': item?.estadoReservaId > 1 && item?.tipoReserva === 3}">
+                            <span class="p-column-title"><b>N°</b></span><span
+                                style="font-weight: bold;">{{item?.hora?.numero}}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="p-column-title"><b>Horario</b></span><span
+                                style="font-weight: bold;">{{item?.hora?.inicioDetalle}}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="p-column-title"><b>Codigo</b></span>
+                            <ng-container *ngIf="item.noAseguradoId>0"> <span
+                                    style="font-weight: bold;">PARTICULAR</span></ng-container>
+                            <ng-container *ngIf="item.aseguradoId>0">
+                                {{ item?.datosAsegurado?.matriculaTitular }}-{{ item?.datosAsegurado?.codigo }} ({{
+                                item?.datosAsegurado?.parentesco === "ID - TITULAR" ? 'TITULAR' :
+                                item?.datosAsegurado?.parentesco
+                                }})
+                            </ng-container>
+                        </td>
+                        <td>
+                            <span class="p-column-title"><b>Paciente</b></span>
+                            <ng-container *ngIf="item.noAseguradoId>0">
+                                {{ item?.noAsegurado?.nombres + ' ' + item?.noAsegurado?.paterno + ' ' +
+                                item?.noAsegurado?.materno }}
+                            </ng-container>
+                            <ng-container *ngIf="item.aseguradoId>0">
+                                {{ item?.asegurado?.nombres + ' ' + item?.asegurado?.paterno + ' ' +
+                                item?.asegurado?.materno }}
+                            </ng-container>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+
+        </div>
+        <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+            <ng-container *ngIf="showOptionsCitaMedica">
+                <div class="grid">
+                    <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Consultorio:</span></div>
+                    <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                        <p-dropdown [options]="consultorios" [(ngModel)]="consultorioSelected"
+                            placeholder="Seleccione un consultorio" (onChange)="onChangeConsultorio()" [filter]="true"
+                            [resetFilterOnHide]="true" optionLabel="descripcion" optionValue="id">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Médico:</span></div>
+                    <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                        <p-dropdown [options]="medicos" [(ngModel)]="medicoSelected" placeholder="Seleccione un médico"
+                            (onChange)="onChangeMedico()" [filter]="true" optionLabel="nombres" optionValue="id">
+                        </p-dropdown>
+                    </div>
+                </div>
+            </ng-container>
+            <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+                <div class="grid">
+                    <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Fecha:</span></div>
+                    <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                        <p-calendar formControlName="fecha" selectionMode="single" [readonlyInput]="true"
+                            dateFormat="dd/mm/yy" [numberOfMonths]="1" (onSelect)="onChangeConsultorioHorario()"
+                            (onShow)="onCalendarShow()" (onMonthChange)="onCalendarMonthChange($event)" styleClass="custom-calendar">
+                        </p-calendar>
+                    </div>
+
+                    <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><span>Horarios de Atención:</span>
+                    </div>
+                    <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                        <div class="div-border p-1">
+                            <div *ngFor="let hor of horarios">
+                                <span>{{ hor.descripcion }} </span>
+                                <span class="lblPrompt">[{{ getDiasMarcados(hor?.diasAtencion) }}]</span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p-listbox [options]="horas" formControlName="idsHoras" [multiple]="true" [metaKeySelection]="false"
+                    [listStyle]="{'max-height':'350px'}" [style]="{'width':'100%'}" optionValue="id"
+                    optionLabel="horaDisponible"
+                    emptyMessage="No se encontraron horarios disponibles para reprogramación"
+                    (onChange)="onListboxChange($event)">
+                    <ng-template pTemplate="header">
+                        <div class="grid w-full">
+                            <div class="col-4 text-center"><strong>Nro.</strong></div>
+                            <div class="col-4 text-center"><strong>Hora Disponible</strong></div>
+                            <div class="col-4 text-center"><strong>Adicional</strong></div>
+                        </div>
+                    </ng-template>
+                    <ng-template let-hora pTemplate="item">
+                        <div class="grid w-full" [class.disabled-item]="isDisabled(hora)">
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.numero}}</span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.horaDisponible}}</span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.isAdicional ? 'ADICIONAL' : ''}}</span>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-listbox>
+            </form>
+            <div *ngIf="inhabilitaciones.length > 0" class="text-center">
+                <h5>Inhabilitado</h5>
+                <div *ngFor=" let item of inhabilitaciones">
+                    <p style="font-weight: 500;">{{item.descripcion}} DEL {{item.fechaInicio | date:'dd/MM/yyyy'}}
+                        {{item.horaInicioDetalle}}
+                        AL {{item.fechaFin|
+                        date:'dd/MM/yyyy'}} {{item.horaFinDetalle}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-toast></p-toast>

@@ -1,0 +1,157 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '60vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-12 md:col-3"></div>
+    <div class="col-12 md:col-6">
+      <div class="grid">
+        <div class="lblFilter col-5">
+          <span>Asegurado:</span>
+        </div>
+        <div class="lblDescription col-7">
+          <span *ngIf="data?.aseguradoId>0">{{ data?.asegurado?.nombres }} {{data?.asegurado?.paterno}}
+            {{data?.asegurado?.materno}}</span>
+          <span *ngIf="data?.noAseguradoId>0">{{ data?.noAsegurado?.nombres }} {{data?.noAsegurado?.paterno}}
+            {{data?.noAsegurado?.materno}}</span>
+        </div>
+        <div class="lblFilter col-5">
+          <span>Hora atención:</span>
+        </div>
+        <div class="lblDescription col-7">
+          <span>{{ data?.hora?.inicioDetalle }}</span>
+        </div>
+
+        <div class="lblFilter col-5" *ngIf="dataAtencion">
+          <span>Fecha valida para reconsultas:</span>
+        </div>
+        <div class="lblDescription col-7" *ngIf="dataAtencion">
+          <span>{{ dataAtencion.gestionAtencionValido > 0 && dataAtencion.mesAtencionValido > 0 ?
+            getMesDescripcion(dataAtencion?.mesAtencionValido) + ' DE ' + dataAtencion?.gestionAtencionValido
+            : dataAtencion?.mensaje}}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3"></div>
+  </div>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="grid">
+      <div class="col-12 md:col-3"></div>
+      <div class="col-12 md:col-6">
+        <div class="grid">
+          <div class="lblFilter col-5">
+            <span>Estado:</span>
+          </div>
+          <div class="col-7">
+            <p-dropdown [options]="estadosReservaFilter" placeholder="Seleccione un estado"
+              formControlName="estadoReservaId" id="estado" class="w-full inputfield" optionLabel="descripcion"
+              optionValue="id" [cnsValidator]="f.estadoReservaId.errors && f.estadoReservaId.errors.required">
+            </p-dropdown>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 md:col-3"></div>
+    </div>
+
+    <div class="p-fluid formgrid grid" [style]="{display: (isTransferencia)?'':'none'}">
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <span class="label-form" for="centroMedico">Centro Médico:</span>
+        <p-dropdown [options]="centrosMedicos" placeholder="Seleccione un centro médico"
+          formControlName="centroMedicoId" id="centroMedico" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [cnsValidator]="f.centroMedicoId.errors && f.centroMedicoId.errors.required"
+          (onChange)="onChangeCentroMedico()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <span class="label-form" for="consultorio">Consultorio:</span>
+        <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio" formControlName="consultorioId"
+          id="consultorio" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioId.errors && f.consultorioId.errors.required" (onChange)="onChangeConsultorio()">
+        </p-dropdown>
+      </div>
+    </div>
+    <div class="p-fluid formgrid grid" [style]="{display: (isReconsulta || isTransferencia)?'':'none'}">
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Fecha Atención</span>
+        <p-calendar formControlName="fechaReserva"
+          [cnsValidator]="f.fechaReserva.errors && f.fechaReserva.errors.required" dateFormat="dd-mm-yy"
+          [showIcon]="true" (onSelect)="onChangeConsultorio()" [minDate]="minDate"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <span class="label-form" for="consultorio">Medico:</span>
+        <p-dropdown [options]="consultorioHorarios" placeholder="Seleccione un médico"
+          formControlName="consultorioHorarioId" id="consultorio" class="w-full inputfield"
+          optionLabel="horario_descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioHorarioId.errors && f.consultorioHorarioId.errors.required"
+          (onChange)="onChangeConsultorioHorario()">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <div class="grid" [style]="{display: (isReconsulta || isTransferencia)?'':'none !important'}">
+      <div class="col-12">
+        <span class="label-form">Horarios Disponibles</span>
+      </div>
+      <div class="col-2 content-center" *ngFor="let item of horas">
+        <button pButton type="button"
+          [ngClass]="{'primary': (item.selected && !item.isAdicional), 'p-button-outlined': !item.selected, 'p-button-aditional': (item.selected && item.isAdicional)}"
+          class="w-70" (click)="assignSchedule(item.id)"
+          label="{{item.isAdicional? 'ADICIONAL': 'N° '+item.numero +' - '}} {{item.horaDisponible}}">
+        </button>
+      </div>
+
+    </div>
+
+    <div *ngIf="inhabilitaciones.length > 0" class="text-center">
+      <h5>Inhabilitado</h5>
+      <div *ngFor=" let item of inhabilitaciones">
+        <p style="font-weight: 500;">{{item.descripcion}} DEL {{item.fechaInicio | date:'dd/MM/yyyy'}}
+          AL {{item.fechaFin|
+          date:'dd/MM/yyyy'}}</p>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="w-full" icon="pi pi-clock" label="Reprogramación" (click)="reprogramar()"
+          *ngIf="data?.estadoReservaId !== 3">
+        </button>
+        <button pButton type="button" class="secondary w-full" icon="pi pi-arrow-up-right" label="Transferencia"
+          *ngIf="false" (click)="transferencia()">
+        </button>
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="secondary w-full" icon="pi pi-replay" label="Reconsulta"
+          *ngIf="data.estadoReservaId === 3 &&  !isReconsulta && !buttonSaveEstado" (click)="reconsulta()">
+        </button>
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="secondary w-full" icon="pi pi-pencil" label="Editar Estado"
+          *ngIf="(data.estadoReservaId === 3 || data.estadoReservaId === 4) && !buttonSaveEstado && !isReconsulta"
+          (click)="updateEstado()">
+        </button>
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar Estado"
+          *ngIf="buttonSaveEstado" [disabled]="!dataForm.valid" (click)="saveEstado()">
+        </button>
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          *ngIf="data.estadoReservaId !== 3 && data.estadoReservaId !== 4 && data.estadoReservaId !== 1"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          *ngIf="(isTransferencia || isReconsulta)" [disabled]="!dataForm.valid" (click)="saveReprogramacion()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>
+
+<pgr-cns-reprogramacion-personal-form [data]="dataReprogramacion" [toggle]="openFormReprogramacion"
+  (onClosed)="handleCloseReprogramacion($event)">
+</pgr-cns-reprogramacion-personal-form>

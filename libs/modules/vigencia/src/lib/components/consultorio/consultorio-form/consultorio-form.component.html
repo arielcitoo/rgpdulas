@@ -1,0 +1,77 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter"
+        [style]="{display: (f.id.value === null)?'':'none'}">
+        <label class="label-form" for="regional">Regional:</label>
+        <p-dropdown [options]="regionales" placeholder="Seleccione una regional" formControlName="regionalId"
+          id="regional" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [disabled]="regionales.length === 1" [cnsValidator]="f.regionalId.errors && f.regionalId.errors.required"
+          (onChange)="onChangeRegional()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter"
+        [style]="{display: (f.id.value === null)?'':'none'}">
+        <label class="label-form" for="centroMedico">Centro Médico:</label>
+        <p-dropdown [options]="centrosMedicos" placeholder="Seleccione un centro médico"
+          formControlName="centroMedicoId" id="centroMedico" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [disabled]="centrosMedicos.length === 1" (onChange)="onChangeCentroMedico()"
+          [cnsValidator]="f.centroMedicoId.errors && f.centroMedicoId.errors.required">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Descripción:</span>
+        <input pInputText type="text" class="p-ef" formControlName="descripcion" tabindex="102"
+          [cnsValidator]="f.descripcion.errors && f.descripcion.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Abreviatura:</span>
+        <input pInputText type="text" class="p-ef" formControlName="abreviatura" tabindex="102"
+          [cnsValidator]="f.abreviatura.errors && f.abreviatura.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="tipoConsultorio">Tipo Consultorio:</label>
+        <p-dropdown [options]="tiposConsultorio" placeholder="Seleccione el tipo de consultorio"
+          formControlName="tipoConsultorioId" id="tipoConsultorio" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" (onChange)="onChangeTipoConsultorio()"
+          [cnsValidator]="f.tipoConsultorioId.errors && f.tipoConsultorioId.errors.required">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter" *ngIf="f.tipoConsultorioId.value === 2">
+        <label class="label-form" for="tipoEspecialidad">Tipo Especialidad:</label>
+        <p-dropdown [options]="tiposEspecialidad" placeholder="Seleccione la especialidad" [filter]="true"
+          formControlName="tipoEspecialidadId" id="tipoEspecialidad" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [cnsValidator]="f.tipoEspecialidadId.errors && f.tipoEspecialidadId.errors.required">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value !== null)?'':'none'}">
+        <span class="label-form">Estado</span><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

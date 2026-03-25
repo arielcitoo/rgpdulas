@@ -1,0 +1,22 @@
+<p-menubar [model]="menuPdf">
+  <ng-template pTemplate="start">
+    <div style="width: 30px;height: 30px; border-radius:4px; cursor: pointer;" (click)="op.toggle($event)"
+      [style.background]="backColor">&nbsp;</div>
+    <!-- <p-button label="" (click)="op.toggle($event)" [style.background]="backColor"></p-button> -->
+
+    <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '220px'}">
+      <ng-template pTemplate>
+        <p-colorPicker [(ngModel)]="color" [inline]="true"></p-colorPicker>
+        <hr>
+        <button pButton label="Cambiar color" icon="pi pi-save" class="raised-btn p-button-outlined"
+          (click)="op.hide();changeColor();" style="width: 100%;"></button>
+      </ng-template>
+    </p-overlayPanel>
+
+
+  </ng-template>
+</p-menubar>
+<p-scrollPanel [style]="{height: height, background: '#f3f3f3', border: '1px solid #f3f3f3'}">
+  <iframe *ngIf="pdf?.url" [src]="pdf.url | safe" width="100%" height="100%"
+    style="border:none; position: absolute; top: 0; right: 0; bottom: 0; left: 0"></iframe>
+</p-scrollPanel>

@@ -1,0 +1,180 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+  [style]="{width: '80vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-11">
+      <!-- <div class="grid" [style]="{display: f.aseguradoId.value?.aseguradoId > 0?'':'none !important'}"> -->
+      <div class="grid">
+        <div class="col-12 md:col-4 lg:col-3 xl:col-2">
+          <span class="label-form">Datos del Asegurado</span>
+        </div>
+        <div class="col-12 md:col-4 lg:col-3 xl:col-2">
+          <button pButton type="button" class="primary w-full" icon="pi pi-user" label="Asignar"
+            *ngIf="!(f.aseguradoId.value?.aseguradoId>0)" (click)="asignarAsegurado()">
+          </button>
+          <button pButton type="button" class="secondary w-full" icon="pi pi-trash" label="Limpiar"
+            *ngIf="(f.aseguradoId.value?.aseguradoId>0) && !data" (click)="limpiarAsegurado()">
+          </button>
+        </div>
+        <div class="col-12 md:col-4 lg:col-6 xl:col-8"></div>
+        <div class="col-12 md:col-5 lg:col-5 xl:col-5 text-center" *ngIf="f.aseguradoId.value?.aseguradoId > 0">
+          <div *ngIf="!data">Asegurado: <span style="font-weight: bold;">{{f.aseguradoId.value?.nombres}}
+              {{f.aseguradoId.value?.paterno}} {{f.aseguradoId.value?.materno}}</span></div>
+          <div *ngIf="data">Asegurado: <span style="font-weight: bold;">{{data.datosAsegurado.nombre_completo}}</span>
+          </div>
+        </div>
+        <div class="col-7" *ngIf="f.aseguradoId.value?.aseguradoId > 0">
+          <div class="grid">
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4 text-center" style="padding-left: 15px;">
+              <div>Matrícula: <span style="font-weight: bold;">{{f.aseguradoId.value?.matricula}}</span></div>
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4 text-center" style="padding-left: 15px;">
+              <div>C.I.: <span style="font-weight: bold;">{{f.aseguradoId.value?.documentoIdentidad}}</span></div>
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4 text-center" style="padding-left: 15px;">
+              <div>Estado Afiliacíon: <span style="font-weight: bold;">{{f.aseguradoId.value?.estado}}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-1 content-right" *ngIf="data?.id > 0">
+      <button pButton type="button" class="secondary" icon="pi pi-print" (click)="print(data)"></button>
+    </div>
+  </div>
+  <hr>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter" [style]="{display:'none !important'}">
+        <label class="label-form" for="regional">Regional:</label>
+        <p-dropdown [options]="regionales" placeholder="Seleccione una regional" formControlName="regionalId"
+          id="regional" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.regionalId.errors && f.regionalId.errors.required" (onChange)="onChangeRegional()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter" [style]="{display: 'none !important'}">
+        <label class="label-form" for="centroMedico">Centro Médico:</label>
+        <p-dropdown [options]="centrosMedicos" placeholder="Seleccione un centro médico"
+          formControlName="centroMedicoId" id="centroMedico" class="w-full inputfield" optionLabel="descripcion"
+          optionValue="id" [cnsValidator]="f.centroMedicoId.errors && f.centroMedicoId.errors.required"
+          (onChange)="onChangeCentroMedico()">
+        </p-dropdown>
+      </div>
+
+      <!-- <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="medico">Asegurado:</label>
+        <p-autoComplete [suggestions]="asegurados" (keyup.enter)="searchAsegurados($event)"
+          formControlName="aseguradoId" [cnsValidator]="f.aseguradoId.errors && f.aseguradoId.errors.required"
+          field="nombre_completo" (onSelect)="onSelectAsegurado()">
+          <ng-template let-asegurado pTemplate="item">
+            <div class="p-helper-clearfix">
+              {{asegurado.nombres}} {{asegurado.paterno}} {{asegurado.materno}}
+            </div>
+          </ng-template>
+        </p-autoComplete>
+        <div *ngIf="f.aseguradoId.value?.aseguradoId > 0" style="padding-left: 15px;">
+          <div>Matrícula: <span style="font-weight: bold;">{{f.aseguradoId.value?.matricula}}</span> - C.I.: <span
+              style="font-weight: bold;">{{f.aseguradoId.value?.documentoIdentidad}}</span></div>
+          <div>
+            Estado Afiliacíon: <span style="font-weight: bold;">{{f.aseguradoId.value?.estado}}</span>
+          </div>
+        </div>
+      </div> -->
+
+      <div class="field col-12 md:col-12 lg:col-2 xl:col-2">
+        <span class="label-form">Fecha Reserva: </span>
+        <p-calendar formControlName="fechaReserva"
+          [cnsValidator]="f.fechaReserva.errors && f.fechaReserva.errors.required" dateFormat="dd-mm-yy"
+          [showIcon]="true" (onSelect)="onChangeConsultorio()" [minDate]="minDate"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-4 xl:col-4 inputFilter">
+        <label class="label-form" for="consultorio">Consultorio:</label>
+        <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio" formControlName="consultorioId"
+          id="consultorio" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioId.errors && f.consultorioId.errors.required" (onChange)="onChangeConsultorio()"
+          [filter]="true" [resetFilterOnHide]="true">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="consultorio">Medico:</label>
+        <p-dropdown [options]="consultorioHorarios" placeholder="Seleccione un médico"
+          formControlName="consultorioHorarioId" id="consultorio" class="w-full inputfield"
+          optionLabel="horario_descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioHorarioId.errors && f.consultorioHorarioId.errors.required"
+          (onChange)="onChangeConsultorioHorario()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter" *ngIf="f.id.value != null">
+        <label class="label-form" for="consultorio">Horario Atención:</label><br>
+        <label style="padding-left: 15px;" class="lbl-value" for="consultorio">
+          {{data?.hora?.inicioDetalle}} - {{data?.hora?.finDetalle}}</label>
+
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Primera Atención</label><br>
+        <p-inputSwitch formControlName="primeraAtencion"></p-inputSwitch>
+      </div>
+
+      <!-- <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Fichas Extras</label><br>
+        <p-inputSwitch formControlName="extras" (onChange)="changeHorasExtras()"></p-inputSwitch>
+      </div> -->
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value != null)?'':'none'}">
+        <label class="label-form">Estado</label><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+
+    <div class="grid" [style]="{display: f.consultorioId.value>0?'':'none !important'}">
+      <div class="col-12">
+        <span class="label-form">Horarios Disponibles</span>
+      </div>
+      <div *ngIf="horas.length == 0" class="col-12 content-center">
+        <label style="padding-left: 15px;" class="lbl-value">No existe horarios disponibles</label>
+      </div>
+      <div class="col-2 content-center" *ngFor="let item of horas">
+        <button pButton type="button"
+          [ngClass]="{'primary': (item.selected && !item.isAdicional), 'p-button-outlined': !item.selected, 'p-button-aditional': (item.selected && item.isAdicional)}"
+          class="w-70" (click)="assignSchedule(item.id)"
+          label="{{item.isAdicional? 'EXTRA':''}} {{item.horaDisponible}}">
+        </button>
+      </div>
+      <!-- <div class="col-12">
+        <span class="label-form">Horarios Adicionales</span>
+      </div>
+      <div class="col-2 content-center" *ngFor="let item of horasExtras">
+        <button pButton type="button"
+          [ngClass]="{'primary': (item.selected && !item.isAdicional), 'p-button-outlined': !item.selected, 'p-button-aditional': (item.selected && item.isAdicional)}"
+          class="w-70" (click)="assignSchedule(item.id)" label="{{item.horaDisponible}}">
+        </button>
+      </div> -->
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>
+<pgr-cns-busqueda-asegurado [toggle]="openFormAseg" [ubicacionRegionalId]="f.regionalId.value"
+  (onClosed)="handleCloseForm($event)" (onSelect)="handleAsign($event)">
+</pgr-cns-busqueda-asegurado>

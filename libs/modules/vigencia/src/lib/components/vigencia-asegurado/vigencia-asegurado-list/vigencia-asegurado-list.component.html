@@ -1,0 +1,94 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Vigencia del Asegurado</span>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Matrícula:</label>
+      <input type="text" pInputText placeholder="Matrícula" [(ngModel)]="searchMatricula"
+        (keyup.enter)="buscarMatricula()" class="matricula" (click)="changeTipoBusqueda(2)" />
+    </div>
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Documento Identidad:</label>
+      <input type="text" pInputText placeholder="C.I." [(ngModel)]="searchCI" (keyup.enter)="buscarCarnet()"
+        (click)="changeTipoBusqueda(1)" />
+    </div>
+    <div class="col-12 md:col-12 lg:col-6 xl:col-6 text-center">
+      <label>Datos de Asegurado:</label>
+      <input type="text" pInputText placeholder="Nombres y Apellidos" [(ngModel)]="searchDatos"
+        (keyup.enter)="buscarDatos()" (click)="changeTipoBusqueda(3)" />
+    </div>
+  </div>
+  <div class="grid">
+    <div class="col-9"></div>
+    <div class="col-3">
+      <div class="grid">
+        <div class="col-6">
+          <button pButton type="button" class="p-button-success w-full" icon="pi pi-search" label="Buscar"
+            (click)="buscar()">
+          </button>
+        </div>
+        <div class="col-6">
+          <button pButton type="button" class="secundary w-full" icon="pi pi-trash" label="Limpiar" (click)="limpiar()">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid p-mt-1" *ngIf="total>0">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+          selectionMode="single" (onRowSelect)="onRowSelect()" (onRowUnselect)="onRowUnselect()" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped" [(selection)]="selectedItem">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Codigo Asegurado</th>
+              <th class="text-center">Nombres</th>
+              <th class="text-center">Paterno</th>
+              <th class="text-center">Materno</th>
+              <th class="text-center">C.I.</th>
+              <th class="text-center">Parentesco</th>
+              <th class="text-center">Estado</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td class="text-center">
+                <span class="p-column-title"><b>Codigo Asegurado</b></span>{{ item.codigoAsegurado }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Nombres</b></span>{{ item.nombres }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Paterno</b></span>{{ item.paterno }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Materno</b></span>{{ item.materno }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>C.I.</b></span>{{ item.documentoIdentidad }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Parentesco</b></span>{{ item.tipoParentesco }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Estado</b></span><span style="font-weight: bold;"
+                  [ngStyle]="{'color': item.parametroEstadoId == 1 ? 'green' : item.parametroEstadoId == 2? '#F9AB0E' : item.parametroEstadoId==3 ? 'red' : '#fff'}">{{
+                  item.estado }}</span>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>

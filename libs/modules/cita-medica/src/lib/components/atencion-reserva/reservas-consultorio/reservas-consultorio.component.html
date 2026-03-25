@@ -1,0 +1,405 @@
+<div *ngIf="consultorio && listaReservas?.length === 0" class="custom-alert">
+    <strong>Atención:</strong> No hay reservas para la fecha seleccionada.
+</div>
+<input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchAsegurados" (keyup.enter)="filterReservas()"
+    *ngIf="consultorio && listaReservas?.length > 0" />
+
+<div *ngIf="consultorio?.tipoConsultorioId !== 6">
+    <p-table #dt1 [value]="listaReservas" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+        [loading]="loadingGrid" [(selection)]="reservaAseguradoSelected"
+        *ngIf="consultorio && listaReservas?.length > 0" selectionMode="single" (onRowSelect)="onRowSelect()"
+        (onRowUnselect)="onRowUnselect()">
+        <ng-template pTemplate="header">
+            <tr>
+                <th class="text-center" style="width: 3%;">N°</th>
+                <th class="text-center" style="width: 7%;">Horario</th>
+                <th class="text-center" style="width: 10%;">Codigo</th>
+                <th class="text-center" style="width: 27%;">Paciente</th>
+                <th class="text-center" style="width: 15%;">C.I.</th>
+                <th class="text-center" style="width: 20%;">Consultorio</th>
+                <th class="text-center" style="width: 10%;">Tipo Atención</th>
+                <th class="text-center" style="width: 8%;"></th>
+
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item" [ngClass]="{
+            'tr-reserva-ventanilla':  item?.estadoReservaId === 1 && (item?.tipoReserva < 3 || item?.tipoReserva === 9 ||  item?.tipoReserva === 12),
+            'tr-reservado': item?.estadoReservaId === 1 && (item?.tipoReserva === 3 ||  item?.tipoReserva === 4),
+            'tr-verificado': item?.estadoReservaId === 2,
+            'tr-atendido':  item?.estadoReservaId === 3,
+            'tr-no-atendido':  item?.estadoReservaId === 4,
+            'tr-programacion-medico':  item?.estadoReservaId === 1 && (item?.tipoReserva === 10 ||item?.tipoReserva === 11 )
+          }" (mouseenter)="item.mostrarEnlaces = true" (mouseleave)="item.mostrarEnlaces = false">
+                <td class="text-center" [ngClass]="{
+                'td-reconsulta': item?.estadoReservaId > 1 && (item?.tipoReserva === 3 || item?.tipoReserva === 4),
+                'td-programacion-medico': item?.estadoReservaId > 1 && (item?.tipoReserva === 10 || item?.tipoReserva === 11)
+            }">
+                    <span class="p-column-title"><b>N°</b></span><span
+                        style="font-weight: bold;">{{item?.hora?.numero}}</span>
+                </td>
+                <td class="text-center">
+                    <span class="p-column-title"><b>Horario</b></span><span
+                        style="font-weight: bold;">{{item?.hora?.inicioDetalle}}</span>
+                </td>
+                <td class="text-center">
+                    <span class="p-column-title"><b>Codigo</b></span>
+                    <ng-container *ngIf="item.noAseguradoId>0"> <span
+                            style="font-weight: bold;">PARTICULAR</span></ng-container>
+                    <ng-container *ngIf="item.aseguradoId>0">
+                        {{ item?.datosAsegurado?.matriculaTitular }}-{{ item?.datosAsegurado?.codigo }} ({{
+                        item?.datosAsegurado?.parentesco === "ID - TITULAR" ? 'TITULAR' :
+                        item?.datosAsegurado?.parentesco
+                        }})
+                    </ng-container>
+                </td>
+                <td>
+                    <span class="p-column-title"><b>Paciente</b></span>
+                    <ng-container *ngIf="item.noAseguradoId>0">
+                        {{ item?.noAsegurado?.nombres + ' ' + item?.noAsegurado?.paterno + ' ' +
+                        item?.noAsegurado?.materno }}
+                    </ng-container>
+                    <ng-container *ngIf="item.aseguradoId>0">
+                        {{ item?.asegurado?.nombres + ' ' + item?.asegurado?.paterno + ' ' + item?.asegurado?.materno }}
+                    </ng-container>
+                </td>
+                <td class="text-center">
+                    <span class="p-column-title"><b>C.I.</b></span>
+                    <ng-container *ngIf="item.noAseguradoId>0">
+                        {{ item?.noAsegurado?.documentoIdentidad }} {{ item?.noAsegurado?.extension }}
+                    </ng-container>
+                    <ng-container *ngIf="item.aseguradoId>0">
+                        {{ item?.asegurado?.documentoIdentidad }}
+                    </ng-container>
+                </td>
+                <td class="text-center">
+                    <span class="p-column-title"><b>Consultorio</b></span>
+                    <ng-container *ngIf="item.adscripcion && item.adscripcion?.centroMedicoId !== centroMedico.id">
+                        <div style="font-size: 11px;">
+                            {{ item?.adscripcion?.centroMedico?.descripcion }}<br>
+                            {{ item?.adscripcion?.consultorio?.descripcion }}
+                        </div>
+
+                    </ng-container>
+                    <ng-container *ngIf="item.adscripcion?.centroMedicoId === centroMedico.id">
+                        {{ item?.adscripcion?.consultorio?.descripcion }}
+                    </ng-container>
+
+                    <ng-container *ngIf="!item.adscripcion && item.asegurado?.centroMedicoId > 0">
+                        {{ item.asegurado?.centroMedico }}
+                    </ng-container>
+                </td>
+                <td class="text-center">
+                    <span class="p-column-title"><b>Tipo Atención</b></span>{{ item.noAseguradoId >0?
+                    'No Asegurado':item.isNuevo? 'Primera' : 'Regular'}}
+                </td>
+                <td class="text-right">
+                    <a href="javascript:void(0)" (click)="delete(item)" title="Eliminar" class="run"
+                        *ngIf="item?.estadoReservaId <= 2 && item.tipoReserva > 2">
+                        <i class="pi pi-fw pi-trash" style="font-size: 1.5rem; color: rgb(255, 0, 0);"></i>
+                    </a>
+
+                    <a href="javascript:void(0)" (click)="reprogramar(item)" title="Reprogramar" class="run"
+                        *ngIf="item?.estadoReservaId <= 2">
+                        <i class="pi pi-fw pi-replay" style="font-size: 1.5rem; color: black;"></i>
+                    </a>
+                </td>
+                <span class="p-column-title">
+                    <div class="rowspan"></div>
+                </span>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<div *ngIf="consultorio?.tipoConsultorioId === 6">
+    <p-table #dt1 [value]="listaReservas" dataKey="horaId" [showCurrentPageReport]="true" [loading]="loadingGrid"
+        *ngIf="listaReservas.length > 0">
+        <ng-template pTemplate="header" scrollHeight="calc(100vh - 425px)">
+            <tr>
+                <th class="text-center" style="width: 7%;">Hora</th>
+                <th class="text-center">Pacientes</th>
+
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+            <tr>
+
+                <td class="text-center">{{ item.inicioDetalle }}</td>
+                <td class="td-rehabilitacion">
+                    <div class="div-pacientes">
+                        <div class="div-reserva" *ngFor="let res of item.reservas" [ngClass]="{
+                  'div-estado-reserva': res.estadoReservaId === 1 && res.tipoReserva !== 3,
+                  'div-estado-reserva-medico': res.estadoReservaId === 1 && res.tipoReserva === 3,
+                  'div-estado-verificado': res.estadoReservaId === 2,
+                  'div-estado-atendido': res.estadoReservaId === 3,
+                  'div-estado-no-atendido': res.estadoReservaId === 4
+                  }">
+                            <div (click)="detailReserva(res)">{{res.numeroSesion}}/{{res?.cantidadSesiones}}</div>
+                            <div (click)="detailReserva(res)">{{ res.nombres }} {{res.paterno}}</div>
+                            <div>
+                                <a href="javascript:void(0)" (click)="reprogramarRehabilitacion(res)"
+                                    title="Reprogramar" class="run" *ngIf="res?.estadoReservaId <= 2">
+                                    <i class="pi pi-fw pi-replay" style="font-size: 1.5rem; color: black;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="openForm" [breakpoints]="{'960px': '55vw', '640px': '90vw'}"
+    [style]="{width: '40vw', height:'auto'}" header="Detalle Atención" (onHide)="close()" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <div>
+        <span style="font-weight: bold;"
+            [ngClass]="reservaSelected?.estadoReservaId === 1 ? 'text-green' : reservaSelected?.estadoReservaId === 2 ?'text-green': 'text-red'">{{
+            reservaSelected?.estadoReservaId > 1 ? 'VALIDADO' : 'NO VALIDADO' }}</span> |
+        <span *ngIf="reservaSelected?.estadoReservaId === 1">{{reservaSelected?.tipoReprogramacion &&
+            reservaSelected?.tipoReprogramacion === 3?
+            'Reprogramado':'Programado'}} por: {{ reservaSelected?.usuarioCreacion }} -
+            {{ reservaSelected?.fechaCreacion | date: 'dd/MM/yyyy hh:mm a' }}</span>
+        <span *ngIf="reservaSelected?.estadoReservaId > 1">
+            {{reservaSelected?.tipoReprogramacion && reservaSelected?.tipoReprogramacion === 3?
+            'Reprogramado':'Programado'}} por: {{ reservaSelected?.usuarioVigencia ?? reservaSelected?.usuarioCreacion}}
+            -
+            {{ reservaSelected?.fechaValidacionVigencia ?? reservaSelected?.fechaCreacion | date: 'dd/MM/yyyy hh:mm a'
+            }}
+        </span>
+    </div>
+
+    <div class="content-section implementation form-card">
+        <div class="grid">
+            <div class="col-12 md:col-3">
+                <div class="grid content-center">
+                    <div class="img col-12">
+                        <img cl [src]="imageToShow" *ngIf="img" alt="Foto Asegurado" />
+                        <img cl src="assets/layout/images/user.png" *ngIf="!img" alt="Foto Asegurado" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 md:col-9 ">
+                <div class="p-fluid formgrid grid" style="padding-top: 20px;" *ngIf="openForm">
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <label class=" lbl-prompt">Asegurado: </label>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10">
+                        <label class="lbl-value" *ngIf="reservaSelected?.aseguradoId>0">
+                            {{ reservaSelected?.asegurado?.nombres }}
+                            {{reservaSelected?.asegurado?.paterno}}
+                            {{reservaSelected?.asegurado?.materno}}</label>
+                        <label class="lbl-value" *ngIf="reservaSelected?.noAseguradoId>0">
+                            {{ reservaSelected?.noAsegurado?.nombres}}
+                            {{reservaSelected?.noAsegurado?.paterno}}
+                            {{reservaSelected?.noAsegurado?.materno}}</label>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <label class="lbl-prompt" *ngIf="reservaSelected?.aseguradoId>0">Codigo: </label>
+                        <label class="lbl-prompt" *ngIf="reservaSelected?.noAseguradoId>0">Tipo Atención: </label>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <label class="lbl-value" *ngIf="reservaSelected?.aseguradoId>0">
+                            {{reservaSelected?.datosAsegurado?.matriculaTitular}}-{{reservaSelected?.datosAsegurado?.codigo}}</label>
+                        <label class="lbl-value" *ngIf="reservaSelected?.noAseguradoId>0">
+                            {{reservaSelected?.noAsegurado?.tipoRegistro === 1? 'Particular':'Convenio'}}</label>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <label class="lbl-prompt">C.I.: </label>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <label class="lbl-value"
+                            *ngIf="reservaSelected?.aseguradoId>0">{{reservaSelected?.asegurado?.documentoIdentidad}}</label>
+                        <label class="lbl-value"
+                            *ngIf="reservaSelected?.noAseguradoId>0">{{reservaSelected?.noAsegurado?.documentoIdentidad}}</label>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <label class="lbl-prompt">Número: </label>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <label class="lbl-value">{{reservaSelected?.hora?.numero}} -
+                            {{reservaSelected?.hora?.inicioDetalle}}</label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="p-fluid formgrid grid" *ngIf="openForm">
+        <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter" *ngIf="reservaSelected?.estadoReservaId>1">
+            <label class="lbl-prompt">Estado:</label>
+            <p-dropdown [options]="estados" [(ngModel)]="estadoSelected" placeholder="Seleccione un estado"
+                optionLabel="label" optionValue="value" [disabled]="isEdit">
+            </p-dropdown>
+        </div>
+
+        <div class="field col-12 md:col-12 lg:col-12 xl:col-12" *ngIf="reservaSelected?.estadoReservaId>1">
+            <span class="lbl-prompt">Observación</span>
+            <textarea pInputTextarea class="p-ef" [(ngModel)]="observacion" tabindex="102"></textarea>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <button pButton type="button" class="w-full" icon="pi pi-replay" label="Reconsulta"
+                    (click)="reconsulta()" *ngIf="reservaSelected?.estadoReservaId === 3">
+                </button>
+
+                <button pButton type="button" class="p-button-warning w-full" icon="pi pi-save" label="Eliminar"
+                    *ngIf="(reservaSelected?.estadoReservaId === 1 || reservaSelected?.estadoReservaId === 2 ) && (reservaSelected.tipoReserva === 3 || reservaSelected.tipoReserva === 4 || reservaSelected.tipoReserva === 10 || reservaSelected.tipoReserva === 12)"
+                    (click)="delete(reservaSelected)">
+                </button>
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <button pButton type="button" class="w-full" icon="pi pi-pencil" label="Editar Estado"
+                    (click)="editEstado()" *ngIf="isEdit">
+                </button>
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    *ngIf="reservaSelected?.estadoReservaId>1" (click)="saveData(reservaSelected)">
+                </button>
+
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<p-dialog [(visible)]="openFormReha" [breakpoints]="{'960px': '55vw', '640px': '90vw'}"
+    [style]="{width: '40vw', height:'auto'}" header="Detalle Atención Rehabilitación" (onHide)="close()"
+    [modal]="true" styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <div style="background-color: #3e6890; color:white; padding: 6px; font-weight: bold; font-size: 16px;">
+        Sesión {{dataReha?.numeroSesion}} / {{dataReha?.cantidadSesiones}}
+    </div>
+    <br>
+    <div>
+        <span style="font-weight: bold;"
+            [ngClass]="dataReha?.estadoReservaId === 1 ? 'text-green' : dataReha?.estadoReservaId === 2 ?'text-green': 'text-red'">{{
+            dataReha?.estadoReservaId > 1 ? 'VALIDADO' : 'NO VALIDADO' }}</span> |
+        <span *ngIf="dataReha?.estadoReservaId === 1">{{dataReha?.tipoReprogramacion &&
+            dataReha?.tipoReprogramacion === 3?
+            'Reprogramado':'Programado'}} por: {{ dataReha?.usuarioCreacion }} -
+            {{ dataReha?.fechaCreacion | date: 'dd/MM/yyyy hh:mm a' }}</span>
+        <span *ngIf="dataReha?.estadoReservaId > 1">
+            {{dataReha?.tipoReprogramacion && dataReha?.tipoReprogramacion === 3?
+            'Reprogramado':'Programado'}} por: {{ dataReha?.usuarioVigencia ?? dataReha?.usuarioCreacion}} -
+            {{ dataReha?.fechaValidacionVigencia ?? dataReha?.fechaCreacion | date: 'dd/MM/yyyy hh:mm a' }}
+        </span>
+    </div>
+
+    <div class="content-section implementation form-card">
+        <div class="grid">
+            <div class="col-12 md:col-3">
+                <div class="grid content-center">
+                    <div class="img col-12">
+                        <img cl [src]="imageToShow" *ngIf="img" alt="Foto Asegurado" />
+                        <img cl src="assets/layout/images/user.png" *ngIf="!img" alt="Foto Asegurado" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 md:col-9 ">
+                <div class="p-fluid formgrid grid" style="padding-top: 20px;" *ngIf="openFormReha">
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <span class=" lbl-prompt">Asegurado: </span>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10">
+                        <span class="lbl-value" *ngIf="dataReha?.aseguradoId>0">
+                            {{ dataReha?.nombres }}
+                            {{dataReha?.paterno}}
+                            {{dataReha?.materno}}</span>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <span class="lbl-prompt" *ngIf="dataReha?.aseguradoId>0">Codigo: </span>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <span class="lbl-value" *ngIf="dataReha?.aseguradoId>0">
+                            {{dataReha?.codigo}}</span>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <span class="lbl-prompt">C.I.: </span>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <span class="lbl-value" *ngIf="dataReha?.aseguradoId>0">{{dataReha?.documentoIdentidad}}</span>
+                    </div>
+
+                    <div class="field-content col-12 md:col-3 lg:col-3 xl:col-2 inputFilter div-prompt">
+                        <span class="lbl-prompt">Número: </span>
+                    </div>
+                    <div class="field-content col-12 md:col-9 lg:col-9 xl:col-10 inputFilter">
+                        <span class="lbl-value">{{dataReha?.numero}} - {{dataReha?.horaInicio}}</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="p-fluid formgrid grid" *ngIf="openFormReha">
+        <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter" *ngIf="dataReha?.estadoReservaId>1">
+            <span class="lbl-prompt">Estado:</span>
+            <p-dropdown [options]="estados" [(ngModel)]="estadoSelected" placeholder="Seleccione un estado"
+                optionLabel="label" optionValue="value" [disabled]="isEdit">
+            </p-dropdown>
+        </div>
+
+        <div class="field col-12 md:col-12 lg:col-12 xl:col-12" *ngIf="dataReha?.estadoReservaId>1">
+            <span class="lbl-prompt">Observación</span>
+            <textarea pInputTextarea class="p-ef" [(ngModel)]="observacion" tabindex="102"></textarea>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <!-- <button pButton type="button" class="p-button-warning w-full" icon="pi pi-save" label="Eliminar"
+                    *ngIf="(dataReha?.estadoReservaId === 1 || dataReha?.estadoReservaId === 2 ) && (dataReha.tipoReserva === 3 || dataReha.tipoReserva === 4 ||dataReha.tipoReserva === 10 ||dataReha.tipoReserva === 12)"
+                    (click)="deleteReserva(dataReha)">
+                </button> -->
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <button pButton type="button" class="w-full" icon="pi pi-pencil" label="Editar Estado"
+                    (click)="editEstado()" *ngIf="isEdit">
+                </button>
+            </div>
+            <div class="col-12 md:col-4 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    *ngIf="dataReha?.estadoReservaId>1" (click)="saveDataRehabilitacion(dataReha)">
+                </button>
+
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+<p-toast></p-toast>
+
+<pgr-cns-reconsulta-form [toggle]="openFormReconsulta" [consultorioMedico]="consultorio" [reserva]="reservaSelected"
+    (onClosed)="handleCloseFormReconsulta($event)">
+</pgr-cns-reconsulta-form>
+
+<pgr-cns-reprogramacion-personal-form [data]="dataReprogramacion" [toggle]="openFormReprogramacion"
+    (onClosed)="handleCloseReprogramacion($event)">
+</pgr-cns-reprogramacion-personal-form>
+
+<p-sidebar [(visible)]="fullSideBar" [fullScreen]="true" [baseZIndex]="10000">
+    <h4>&nbsp;</h4>
+    <pgr-cns-pdf-viewer [pdf]="pdf" height="85vh"></pgr-cns-pdf-viewer>
+</p-sidebar>
+
+<app-detail-rehabilitacion [data]="dataReproReha" [action]="2" [toggle]="openFormReproReha"
+    (onClosed)="handleCloseDetalleRehabilitacion($event)">
+</app-detail-rehabilitacion>

@@ -1,0 +1,70 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form" for="horario">Medico:</label>
+        <p-dropdown [options]="consultorioHorarios" placeholder="Seleccione un médico"
+          formControlName="consultorioHorarioId" id="horario" class="w-full inputfield"
+          optionLabel="horario_descripcion"
+          [cnsValidator]="f.consultorioHorarioId.errors && f.consultorioHorarioId.errors.required"
+          (onChange)="onChangeConsultorioHorario()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12">
+        <span class="label-form">Descripción</span>
+        <input pInputText type="text" class="p-ef" formControlName="descripcion" tabindex="102"
+          [cnsValidator]="f.descripcion.errors && f.descripcion.errors.required">
+      </div>
+
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Fecha Inicio</label>
+        <p-calendar formControlName="fechaInicio" [cnsValidator]="f.fechaInicio.errors && f.fechaInicio.errors.required"
+          dateFormat="dd-mm-yy" [showIcon]="true" [minDate]="minDate" (onBlur)="onSelectFechaInicio()"
+          (onSelect)="onSelectFechaInicio()"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Fecha Fin</label>
+        <p-calendar formControlName="fechaFin" [cnsValidator]="f.fechaFin.errors && f.fechaFin.errors.required"
+          dateFormat="dd-mm-yy" [showIcon]="true" [minDate]="minDateFin"></p-calendar>
+      </div>
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Hora Inicio:</span>
+        <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaInicio"
+          [cnsValidator]="f.horaInicio.errors && f.horaInicio.errors.required" (tabindex)="0">
+        </p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Hora Fin:</span>
+        <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaFin"
+          [cnsValidator]="f.horaFin.errors && f.horaFin.errors.required" (tabindex)="0">
+        </p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value != null)?'':'none'}">
+        <label class="label-form">Estado</label><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

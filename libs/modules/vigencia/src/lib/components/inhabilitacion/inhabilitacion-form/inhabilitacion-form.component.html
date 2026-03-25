@@ -1,0 +1,50 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '45vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="lblFilter col-5">
+      <label>Asegurado:</label>
+    </div>
+    <div class="lblDescription col-7">
+      <label>{{ data?.asegurado?.nombres }} {{data?.asegurado?.paterno}} {{data?.asegurado?.materno}}</label>
+    </div>
+  </div>
+  <hr *ngIf="reservas.length>0">
+  <table style="width: 100%;" *ngIf="reservas.length>0">
+    <tr>
+      <td class="text-center lbl-value">Fecha Reserva</td>
+      <td class="text-center lbl-value">Hora Atención</td>
+      <td class="text-center lbl-value">Estado</td>
+    </tr>
+    <tr *ngFor="let res of reservas">
+      <td class="text-center">{{res.fechaReserva | date:'dd/MM/yyyy'}}</td>
+      <td class="text-center">{{res.hora?.inicioDetalle}} - {{res.hora?.finDetalle}}</td>
+      <td class="text-center">{{res.estadoReserva?.descripcion}}</td>
+    </tr>
+  </table>
+  <hr>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 text-center">
+        <span class="label-form">Habilitar:</span><br>
+        <p-inputSwitch formControlName="isHabilitado"></p-inputSwitch>
+      </div>
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()" *ngIf="!data?.estado">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

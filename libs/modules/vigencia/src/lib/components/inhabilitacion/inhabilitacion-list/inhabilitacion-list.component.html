@@ -1,0 +1,101 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Inhabilitaciones</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col text-center">
+    <span>Regional: </span><span style="font-weight: bold;">{{regional?.descripcion}}</span>
+    <span style="padding-left: 10px;">Centro Médico: </span><span
+      style="font-weight: bold;">{{centroMedico?.descripcion}}</span>
+  </div>
+</div>
+
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+      <div>
+        <input type="text" pInputText placeholder="Buscar" [(ngModel)]="search" (keyup.enter)="getData(1, 10)" />
+      </div>
+    </p-menubar>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+  <div class="grid">
+    <div class="col-12 md:col-3"></div>
+    <div class="col-12 md:col-6">
+      <div class="grid">
+        <div class="lblFilter col-5"><label>Estado:</label></div>
+        <div class="inputFilter col-7">
+          <p-dropdown [options]="optionsEstado" [(ngModel)]="estadoSelected" placeholder="Seleccione un estado"
+            (onChange)="onChangeEstado()" optionLabel="descripcion" optionValue="value"></p-dropdown>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3"></div>
+  </div>
+
+  <div class="grid p-mt-1" *ngIf="total > 0">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+          selectionMode="single" (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect()"
+          [loading]="loadingGrid" [responsive]="true" styleClass="p-datatable-striped" [(selection)]="selectedItem">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Matrícula</th>
+              <th class="text-center">C.I.</th>
+              <th class="text-center">Paterno</th>
+              <th class="text-center">Materno</th>
+              <th class="text-center">Nombres</th>
+              <th class="text-center">Parentesco</th>
+              <th class="text-center">Estado</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td class="text-center">
+                <span class="p-column-title"><b>Matrícula</b></span>{{ item.asegurado?.matricula }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>C.I.</b></span>{{ item.asegurado?.documentoIdentidad }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Paterno</b></span>{{ item.asegurado?.paterno }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Materno</b></span>{{ item.asegurado?.materno }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Nombres</b></span>{{ item.asegurado?.nombres }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Parentesco</b></span>{{ item.asegurado?.tipoParentesco }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Estado</b></span><span
+                  [ngClass]="item.estado ? 'dot-green' : 'dot-yellow'"></span>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+        <div class="flex flex-wrap card-container" style="max-width: 250px">
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-green"></span><span style="padding-left: 4px;">Concluido</span>
+          </div>
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-yellow"></span><span style="padding-left: 4px;">Pendiente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>
+<pgr-cns-inhabilitacion-form [toggle]="openForm" [data]="selectedItem" (onClosed)="handleCloseForm($event)">
+</pgr-cns-inhabilitacion-form>

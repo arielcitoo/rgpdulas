@@ -1,0 +1,196 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+    [style]="{width: '80vw', height:'auto', minHeight: aseguradoAsignado?'580px':'200px'}" [header]="title"
+    (onHide)="close(false)" [modal]="true" styleClass="p-fluid" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <div class="mt-4">
+        <pgr-cns-search-asegurado *ngIf="!aseguradoAsignado"
+            (onSelect)="selectAsegurado($event)"></pgr-cns-search-asegurado>
+    </div>
+    <div *ngIf="aseguradoAsignado">
+        <div class="grid">
+            <div class="col-12 md:col-5 lg:col-5 xl:col-5">
+                <div class="content-section implementation form-card">
+                    <div class="grid">
+                        <div class="col-12 sm:col-3 md:col-3">
+                            <div class="grid content-center">
+                                <div class="img col-12">
+                                    <img cl [src]="imageToShow" *ngIf="img" alt="Foto Asegurado" />
+                                    <img cl src="assets/layout/images/user.png" *ngIf="!img" alt="Foto Asegurado" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 sm:col-9 md:col-9 ">
+                            <div *ngIf="!verifiedVigencia">
+                                <button pButton type="button" class="p-button-success w-full" label="Validar Vigencia"
+                                    (click)="verifyVigencia()" *ngIf="aseguradoAsignado">
+                                </button>
+                                <hr />
+                            </div>
+                            <div *ngIf="verifiedVigencia" class="text-center">
+                                <span style="font-weight: bold; color: #689f38; font-size: 18px;">VALIDADO</span>
+                                <hr />
+                            </div>
+                            <div class="p-fluid formgrid grid" style="padding-top: 20px;">
+                                <div
+                                    class="field-content col-3 sm:col-3 md:col-12 lg:col-3 xl:col-3 inputFilter div-prompt">
+                                    <span class="lbl-prompt">Estado Afiliación: </span>
+                                </div>
+                                <div class="field-content col-9 sm:col-9 md:col-12 lg:col-9 xl:col-9 inputFilter">
+                                    <span class="txt-alerta"
+                                        [style]="{color: aseguradoSelected?.parametroEstadoId === 1? 'rgb(0, 128, 0)':aseguradoSelected?.parametroEstadoId === 2? 'rgb(255, 204, 0)': aseguradoSelected?.parametroEstadoId ===3?'rgb(255, 0, 0)':''}">
+                                        {{aseguradoSelected?.estadoAsegurado}}
+                                    </span>
+                                </div>
+
+                                <div
+                                    class="field-content col-3 sm:col-3 md:col-12 lg:col-3 xl:col-3 inputFilter div-prompt">
+                                    <span class="lbl-prompt">Asegurado: </span>
+                                </div>
+                                <div class="field-content col-9 sm:col-9 md:col-12 lg:col-9 xl:col-9">
+                                    <span class="lbl-value" *ngIf="aseguradoSelected">
+                                        {{ aseguradoSelected?.nombres }} {{ aseguradoSelected?.paterno }} {{
+                                        aseguradoSelected?.materno }}
+                                    </span>
+                                </div>
+
+                                <div
+                                    class="field-content col-3 sm:col-3 md:col-12 lg:col-3 xl:col-3 inputFilter div-prompt">
+                                    <span class="lbl-prompt" *ngIf="aseguradoSelected">Codigo: </span>
+                                </div>
+                                <div class="field-content col-9 sm:col-9 md:col-12 lg:col-9 xl:col-9 inputFilter">
+                                    <span class="lbl-value" *ngIf="aseguradoSelected">
+                                        {{aseguradoSelected?.matriculaTitular}}-{{aseguradoSelected?.codigo}}
+                                    </span>
+                                </div>
+
+                                <div
+                                    class="field-content col-3 sm:col-3 md:col-12 lg:col-3 xl:col-3 inputFilter div-prompt">
+                                    <span class="lbl-prompt">C.I.: </span>
+                                </div>
+                                <div class="field-content col-9 sm:col-9 md:col-12 lg:col-9 xl:col-9 inputFilter">
+                                    <span class="lbl-value">{{aseguradoSelected?.documentoIdentidad}}</span>
+                                </div>
+
+                                <div
+                                    class="field-content col-3 sm:col-3 md:col-12 lg:col-3 xl:col-3 inputFilter div-prompt">
+                                    <span class="lbl-prompt">Estado Empresa: </span>
+                                </div>
+                                <div class="field-content col-9 sm:col-9 md:col-12 lg:col-9 xl:col-9 inputFilter">
+                                    <span class="txt-alerta"
+                                        [style]="{color: aseguradoSelected?.estadoEmpresa === 'AL DÍA'? 'rgb(0, 128, 0)' : 'rgb(255, 0, 0)'}">
+                                        {{ aseguradoSelected?.estadoEmpresa}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div>
+                    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+                        <div class="grid">
+                            <div class="lblFilter col-5"><span>Primera Atención:</span></div>
+                            <div class="lblDescription col-7">
+                                <p-inputSwitch formControlName="isNuevo"></p-inputSwitch>
+                            </div>
+
+                            <div class="lblFilter col-5"><span>Tipo Programación:</span></div>
+                            <div class="inputFilter col-7">
+                                <p-dropdown [options]="tiposProgramacion" placeholder="Seleccione una opción"
+                                    formControlName="tipoProgramacion" class="w-full inputfield"
+                                    optionLabel="descripcion" optionValue="id"
+                                    [cnsValidator]="f.tipoProgramacion.errors && f.tipoProgramacion.errors.required">
+                                </p-dropdown>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="mt-4">
+                    <button pButton type="button" class="p-button-secondary w-full" icon="pi pi-users"
+                        label="Nueva Busqueda" (click)="newSearch()" *ngIf="aseguradoAsignado">
+                    </button>
+                </div>
+            </div>
+            <div class="col-12 md:col-7 lg:col-7 xl:col-7">
+                <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+                    <div class="grid">
+                        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4">
+                            <span>Fecha:</span>
+                        </div>
+                        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                            <p-calendar formControlName="fecha" selectionMode="single" [readonlyInput]="true"
+                                dateFormat="dd/mm/yy" [numberOfMonths]="1" (onSelect)="onChangeConsultorioHorario()"
+                                (onShow)="onCalendarShow()" (onMonthChange)="onCalendarMonthChange($event)"
+                                styleClass="custom-calendar">
+                            </p-calendar>
+                        </div>
+
+                        <div class="lblFilter col-12 md:col-12 lg:col-3 xl:col-4"><label>Horarios de Atención:</label>
+                        </div>
+                        <div class="inputFilter col-12 md:col-12 lg:col-9 xl:col-8">
+                            <div class="div-border p-1">
+                                <div *ngFor="let hor of horarios">
+                                    <span>{{ hor.descripcion }} </span>
+                                    <span>[{{ getDiasMarcados(hor?.diasAtencion) }}]</span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p-listbox [options]="horas" formControlName="idsHoras" [multiple]="true" [metaKeySelection]="false"
+                        [listStyle]="{'max-height':'350px'}" [style]="{'width':'100%'}" optionValue="id"
+                        optionLabel="horaDisponible"
+                        emptyMessage="No se encontraron horarios disponibles para reprogramación"
+                        (onChange)="onListboxChange($event)">
+                        <ng-template pTemplate="header">
+                            <div class="grid w-full">
+                                <div class="col-4 text-center"><strong>Nro.</strong></div>
+                                <div class="col-4 text-center"><strong>Hora Disponible</strong></div>
+                                <div class="col-4 text-center"><strong>Adicional</strong></div>
+                            </div>
+                        </ng-template>
+                        <ng-template let-hora pTemplate="item">
+                            <div class="grid w-full" [class.disabled-item]="isDisabled(hora)">
+                                <div class="col-4 text-center">
+                                    <span class="lbl-value">{{hora.numero}}</span>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <span class="lbl-value">{{hora.horaDisponible}}</span>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <span class="lbl-value">{{hora.isAdicional ? 'ADICIONAL' : ''}}</span>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </p-listbox>
+                </form>
+                <div *ngIf="inhabilitaciones.length > 0" class="text-center">
+                    <h5>Inhabilitado</h5>
+                    <div *ngFor=" let item of inhabilitaciones">
+                        <p style="font-weight: 500;">{{item.descripcion}} DEL {{item.fechaInicio | date:'dd/MM/yyyy'}}
+                            AL {{item.fechaFin|
+                            date:'dd/MM/yyyy'}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()" *ngIf="aseguradoAsignado">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<app-detail-asegurado [asegurado]="aseguradoSelected" [toggle]="openFormVerify" (onClosed)="handleCloseVerify($event)">
+</app-detail-asegurado>

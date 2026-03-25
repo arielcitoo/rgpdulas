@@ -1,0 +1,98 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+  [style]="{width: '70vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [maximizable]="false" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+  <br>
+  <div class="content-section implementation form-card">
+    <div class="grid">
+      <div class="col-12 md:col-3"></div>
+      <div class="col-12 md:col-6">
+        <div class="grid">
+          <div class="lblFilter col-5"><label>Buscar:</label></div>
+          <div class="inputFilter col-7">
+            <input type="text" pInputText placeholder="C.I. o Matrícula" [(ngModel)]="search" (keyup.enter)="getData()"
+              class="txtSearch" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 md:col-3"></div>
+    </div>
+    <div *ngIf="listReservas.length>0">
+      <div *ngFor="let reha of listReservas; let i = index" class="reha-card">
+        <div class="reha-header" (click)="toggleExpand(i)" [ngClass]="{'expanded': reha.expanded}">
+          <div class="reha-info">
+            <div class="info-item">
+              <i class="pi pi-user lbl-icon"></i>
+              <span class="lbl-prompt">Paciente:</span>
+              <span class="lbl-value">{{reha?.asegurado?.nombres}} {{reha?.asegurado?.paterno}}
+                {{reha?.asegurado?.materno}}</span>
+            </div>
+            <div class="info-item">
+              <i class="pi pi-building lbl-icon"></i>
+              <span class="lbl-prompt">Consultorio:</span>
+              <span class="lbl-value">{{reha?.consultorio}}</span>
+            </div>
+            <div class="info-item">
+              <i class="pi pi-calendar lbl-icon"></i>
+              <span class="lbl-prompt">Programaciones:</span>
+              <span class="lbl-value">{{reha?.cantidadProgramaciones}}</span>
+            </div>
+          </div>
+          <div class="toggle-icon">
+            <i class="pi" [ngClass]="reha.expanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+        </div>
+
+        <div class="reha-content" [ngClass]="{'expanded': reha.expanded}">
+          <p-table #dt1 [value]="reha?.reservas" dataKey="reservaId" [showCurrentPageReport]="true"
+            [loading]="loadingGrid" *ngIf="reha?.reservas?.length > 0" scrollHeight="calc(100vh - 420px)">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center">Sesiones</th>
+                <th class="text-center">Fecha</th>
+                <th class="text-center">Hora</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-res>
+              <tr [pSelectableRow]="res" [ngClass]="{
+                       'tr-reserva-ventanilla':  res?.estadoReservaId === 1 ,
+                       'tr-verificado': res?.estadoReservaId === 2,
+                       'tr-atendido':  res?.estadoReservaId === 3,
+                       'tr-no-atendido':  res?.estadoReservaId === 4
+                   }">
+                <td class="text-center">{{res.numeroSesion}}/{{reha?.cantidadProgramaciones}}</td>
+                <td class="text-center">{{ res.fechaReserva ? ((res.fechaReserva | date:'EEEE':'es-ES')?.toUpperCase()
+                  + '
+                  - '
+                  + (res.fechaReserva | date:'dd/MM/yyyy')) : '' }}</td>
+                <td class="text-center">{{res.horaInicio}}</td>
+                <td class="text-center">{{getEstadoDescripcion(res.estadoReservaId)}}</td>
+                <td class="text-center">
+                  <a href="javascript:void(0)" (click)="delete(reha,res)" title="Eliminar" class="run"
+                    *ngIf="verificarEliminacion(res) ">
+                    <i class="pi pi-fw pi-trash" style="font-size: 1.5rem;color: red;"></i>
+                  </a>
+                  <a href="javascript:void(0)" (click)="print(reha)" title="Imprimir" class="run">
+                    <i class="pi pi-fw pi-print" style="font-size: 1.5rem; "></i>
+                  </a>
+                  <a href="javascript:void(0)" (click)="reprogramarRehabilitacion(reha,res)" title="Reprogramar"
+                    class="run" *ngIf="res?.estadoReservaId <= 2">
+                    <i class="pi pi-fw pi-replay" style="font-size: 1.5rem; color: black;"></i>
+                  </a>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+    <div class="text-center" *ngIf="listReservas.length === 0 && mostrarAlerta">
+      <label class="lbl-value">No se encontraron registros</label>
+    </div>
+  </div>
+</p-dialog>
+
+<app-detail-rehabilitacion [data]="dataReprogramacion" [action]="2" [toggle]="openFormReprogramacion"
+  (onClosed)="handleCloseReprogramacion($event)">
+</app-detail-rehabilitacion>

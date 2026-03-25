@@ -1,0 +1,84 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": [
+      "es2017",
+      "dom"
+    ],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@env/*": [
+        "apps/plataforma/src/environments/*"
+      ],
+      "@event-bus": [
+        "apps/plataforma/src/app/services/event-bus.service.ts"
+      ],
+      "@pgr-cns/modules/almacenes": [
+        "libs/modules/almacenes/src/index.ts"
+      ],
+      "@pgr-cns/modules/catalogo": [
+        "libs/modules/catalogo/src/index.ts"
+      ],
+      "@pgr-cns/modules/cita-medica": [
+        "libs/modules/cita-medica/src/index.ts"
+      ],
+      "@pgr-cns/modules/facturacion": [
+        "libs/modules/facturacion/src/index.ts"
+      ],
+      "@pgr-cns/modules/vigencia": [
+        "libs/modules/vigencia/src/index.ts"
+      ],
+      "@pgr-cns/modules/recursos-humanos": [
+        "libs/modules/recursos-humanos/src/index.ts"
+      ],
+      "@pgr-cns/modules/residencia-asso": [
+        "libs/modules/residencia-asso/src/index.ts"
+      ],
+      "@pgr-cns/modules/usuario": [
+        "libs/modules/usuario/src/index.ts"
+      ],
+      "@pgr-cns/services/cita-medica": [
+        "libs/modules/cita-medica/src/lib/services/index.ts"
+      ],
+      "@pgr-cns/services/facturacion": [
+        "libs/modules/facturacion/src/lib/services/index.ts"
+      ],
+      "@pgr-cns/services/vigencia": [
+        "libs/modules/vigencia/src/lib/services/index.ts"
+      ],
+      "@pgr-cns/shared/components": [
+        "libs/shared/components/src/index.ts"
+      ],
+      "@shared/services": [
+        "libs/shared/lib/index.ts"
+      ],
+      "@pgr-cns/shared/models": [
+        "libs/shared/components/src/lib/models/index.ts"
+      ],
+      "@shared/models": [
+        "libs/shared/lib/models/index.ts"
+      ],
+      "@pgr-cns/models/cita-medica": [
+        "libs/modules/cita-medica/src/lib/models/index.ts"
+      ],
+      "@pgr-cns/models/vigencia": [
+        "libs/modules/vigencia/src/lib/models/index.ts"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
+}

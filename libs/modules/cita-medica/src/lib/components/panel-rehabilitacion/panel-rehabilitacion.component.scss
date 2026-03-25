@@ -1,0 +1,79 @@
+// Resalta la fila seleccionada
+.fila-seleccionada {
+    background-color: #c8e6c9 !important;
+    border-radius: 4px;
+    box-shadow: 0 0 2px #689f38;
+}
+
+.lbl-value-rehabilitacion {
+    font-size: 9px;
+}
+
+.reserva-seleccionada {
+    background-color: #0a530e !important;
+    border-radius: 4px;
+    box-shadow: 0 0 2px #ffffff;
+}
+
+.div-reserva {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    width: 100%;
+    padding-bottom: 5px;
+    padding-top: 5px;
+}
+
+// Estilo para días no válidos - se aplica a toda la celda td
+.td-rehabilitacion.dia-no-disponible {
+    background-color: #eaeff2 !important;
+    background: #eaeff2 !important;
+    
+    // Ocultar contenido interno cuando el día no es válido
+    .div-reserva {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+    }
+    
+    .lbl-value-rehabilitacion {
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+}
+
+// Estilos para celdas inhabilitadas
+.celda-inhabilitada {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    background-color: #ffebee !important;
+    border-radius: 4px;
+    margin: 2px;
+    min-height: 50px;
+}
+
+.texto-inhabilitado {
+    font-weight: bold;
+    font-size: 10px;
+    color: #d32f2f;
+    text-align: center;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.motivo-inhabilitacion {
+    font-size: 8px;
+    color: #666;
+    text-align: center;
+    word-wrap: break-word;
+    line-height: 1.2;
+    max-width: 100%;
+}

@@ -1,0 +1,130 @@
+.validate-container {
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+  padding: 0 1rem;
+}
+
+.validate-button {
+  padding: 0.75rem 2.5rem !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 10px rgba(40, 167, 69, 0.25) !important;
+  transition: all 0.3s ease !important;
+  min-width: 200px;
+  max-width: 320px;
+  border: none !important;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.35) !important;
+    background-color: #218838 !important;
+  }
+  
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3) !important;
+  }
+  
+  &:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2), 0 3px 10px rgba(40, 167, 69, 0.25) !important;
+  }
+  
+  .pi {
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+  }
+}
+
+// Estilos para el diálogo scrollable
+::ng-deep .scrollable-dialog {
+  .p-dialog-content {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  
+  .p-dialog-footer {
+    border-top: 1px solid #dee2e6;
+    padding: 1rem !important;
+    margin-top: 0 !important;
+    flex-shrink: 0;
+  }
+}
+
+.dialog-content-wrapper {
+  padding: 1.5rem;
+  
+  // Personalizar scrollbar
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+    
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+  
+  // Para Firefox
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+@media (max-width: 768px) {
+  .validate-container {
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 0 0.5rem;
+  }
+  
+  .validate-button {
+    min-width: 180px;
+    max-width: 100%;
+    padding: 0.7rem 2rem !important;
+    font-size: 0.95rem !important;
+  }
+  
+  // Ajustes para móviles
+  ::ng-deep .scrollable-dialog {
+    .p-dialog-content {
+      max-height: calc(90vh - 120px) !important;
+    }
+  }
+  
+  .dialog-content-wrapper {
+    max-height: calc(90vh - 180px) !important;
+    padding: 1rem;
+  }
+}
+
+.txt-creacion {
+  font-size: 12px;
+  font-family: 'Verdana', sans-serif;
+  color: rgb(110, 110, 110);
+  min-width: 100%;
+  Font-Weight: bold;
+}
+
+.label-field-user {
+  text-align: right;
+  font-weight: 900;
+  padding: 0.25rem !important;
+  font-size: 11px;
+}
+
+.label-value-user {
+  text-align: inherit;
+  padding: 0.25rem !important;
+  font-size: 11px;
+}

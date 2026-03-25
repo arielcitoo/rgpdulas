@@ -1,0 +1,206 @@
+<p-dialog [(visible)]="state" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '60vw', height:'auto'}" [header]="title" (onHide)="close()" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()" style="min-height: 60vh;">
+    <p-tabView [(activeIndex)]="tapView" (activeIndexChange)="onTabChange($event)" *ngIf="state">
+
+      <p-tabPanel header="Configuración de Horario">
+        <div class="p-fluid formgrid grid">
+
+          <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+            <label class="label-form" for="regional">Regional:</label>
+            <p-dropdown [options]="regionales" placeholder="Seleccione una regional" formControlName="regionalId"
+              id="regional" class="w-full inputfield" optionLabel="descripcion" optionValue="id"
+              [disabled]="regionales.length === 1" [cnsValidator]="f.regionalId.errors && f.regionalId.errors.required"
+              (onChange)="getCentrosMedicos()" [filter]="true">
+            </p-dropdown>
+          </div>
+
+          <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+            <label class="label-form" for="centroMedico">Centro Médico:</label>
+            <p-dropdown [options]="centrosMedicos" placeholder="Seleccione el Paciente."
+              formControlName="centroMedicoId" id="centroMedico" class="w-full inputfield" optionLabel="descripcion"
+              optionValue="id" [disabled]="centrosMedicos.length === 1"
+              [cnsValidator]="f.centroMedicoId.errors && f.centroMedicoId.errors.required"
+              (onChange)="getConsultorios($event.value)" (onChange)="getConsultoriosMedicos($event.value)"
+              [filter]="true">
+            </p-dropdown>
+          </div>
+        </div>
+
+        <label class="label-form">Horario de Apertura y Cierre del Sistema</label><br>
+        <hr>
+        <div class="grid">
+          <div class="col-12 md:col-8">
+            <div class="grid">
+              <div class="col-5 text-right">
+                <span class="label-form">Hora Apertura:</span>
+              </div>
+              <div class="col-7">
+                <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaApertura"
+                  [cnsValidator]="f.horaApertura.errors && f.horaApertura.errors.required" class="withInput">
+                </p-calendar>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="col-5 text-right">
+                <span class="label-form">Hora Cierre:</span>
+              </div>
+              <div class="col-7">
+                <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaCierre"
+                  [cnsValidator]="f.horaCierre.errors && f.horaCierre.errors.required" class="withInput">
+                </p-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="text-center">
+              <i class="pi pi-clock" style="font-size: 60px"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+          <label class="label-form">Días atención</label><br>
+          <p-selectButton [options]="diasAtencion" formControlName="diasAtencion" [multiple]="true"
+            optionLabel="descripcion" optionValue="value"
+            [cnsValidator]="f.diasAtencion.errors && f.diasAtencion.errors.required">
+          </p-selectButton>
+        </div>
+
+        <div class="grid">
+          <div class="col-12 sm:col-6">
+            <div class="grid">
+              <div class="col-5 text-right">
+                <span class="label-form">Cantidad de Fichas Habilitadas:</span>
+              </div>
+              <div class="col-7">
+                <input pInputText type="number" class="p-ef" formControlName="cantidadFichas" tabindex="102"
+                  [cnsValidator]="f.cantidadFichas.errors && f.cantidadFichas.errors.required">
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="col-5 text-right">
+                <span class="label-form">Cantidad de Miembros Habilitados:</span>
+              </div>
+              <div class="col-7">
+                <input pInputText type="number" class="p-ef" formControlName="cantidadMiembros" tabindex="102"
+                  [cnsValidator]="f.cantidadMiembros.errors && f.cantidadMiembros.errors.required">
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="col-5 text-right">
+                <span class="label-form">Días de Anticipación:</span>
+              </div>
+              <div class="col-7">
+                <input pInputText type="number" class="withInput" formControlName="diasAnticipacion" tabindex="102"
+                  [cnsValidator]="f.diasAnticipacion.errors && f.diasAnticipacion.errors.required">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 sm:col-6">
+            <label class="label-form">Rango de Habilitación:</label>
+            <hr>
+            <div class="flex justify-content-around align-items-center py-1">
+              <p-radioButton name="rangoHabilitacion" value="1" inputId="dia" formControlName="rangoHabilitacion"
+                label="Día">
+              </p-radioButton>
+
+              <p-radioButton name="rangoHabilitacion" value="2" inputId="semana" formControlName="rangoHabilitacion"
+                label="Semana">
+              </p-radioButton>
+
+              <p-radioButton name="rangoHabilitacion" value="3" inputId="mes" formControlName="rangoHabilitacion"
+                label="Mes">
+              </p-radioButton>
+            </div>
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Configuración de Fichas">
+        <div class="card">
+          <p-table #dt [value]="consultoriosMedicos" [globalFilterFields]="['consultorioDescripcion','nombres']"
+            [rowHover]="true" dataKey="id" scrollHeight="50vh">
+            <ng-template pTemplate="caption">
+              <div class="grid">
+                <div class="col-12 sm:col-8">
+                  <h5>Fichas en Línea por Consultorio</h5>
+                </div>
+                <div class="col-6 sm:col-4 text-right">
+                  <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                    placeholder="Buscar..." class="w-full" />
+                </div>
+              </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width:10%"></th>
+                <th style="width:50%;">CONSULTORIO</th>
+                <th style="width:40%;" class="text-center">FICHAS EN LÍNEA</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-consultorio>
+              <tr (click)="showAddHora(consultorio)" style="cursor: pointer;">
+                <td>
+                  <div class="text-right">
+                    <i class="pi pi-user" style="font-size: 20px"></i>
+                  </div>
+                </td>
+                <td>
+                  <b>{{consultorio.consultorioDescripcion}}</b><br>
+                  {{consultorio.nombres}}
+                </td>
+                <td class="text-center">
+                  <h5 [ngStyle]="{ 'color': consultorio.numeroFichas === 0 ? 'red' : (consultorio.numeroFichas > f.cantidadFichas.value ? 'red' : 'inherit') }">
+                    <b>{{ consultorio.numeroFichas }}</b>
+                  </h5>
+                  <small *ngIf="consultorio.numeroFichas > f.cantidadFichas.value && f.cantidadFichas.value" 
+                         class="text-red-500">
+                    Excede límite ({{f.cantidadFichas.value}})
+                  </small>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabPanel>
+    </p-tabView>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div *ngIf="tapView === 0" class="col-12">
+        <div class="text-right">
+          <button pButton type="button" class="p-button-primary p-button-lg" icon="pi pi-chevron-right" label="Siguiente"
+            [disabled]="!isFirstTabValid()" (click)="nextTab()" style="min-width: 150px; height: 45px;">
+          </button>
+        </div>
+      </div>
+      
+      <div *ngIf="tapView === 1" class="col-12">
+        <div class="flex justify-content-between">
+          <button pButton type="button" class="p-button-secondary p-button-lg" icon="pi pi-chevron-left" label="Anterior"
+            (click)="previousTab()" style="min-width: 150px; height: 45px;">
+          </button>
+          <button pButton type="button" class="p-button-success p-button-lg" icon="pi pi-save" label="Guardar"
+            [disabled]="!isFormCompletelyValid()" (click)="saveData()" style="min-width: 150px; height: 45px;">
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-toast></p-toast>
+<pgr-cns-add-hora (onChange)="addHoraToConsultorio($event)"></pgr-cns-add-hora>

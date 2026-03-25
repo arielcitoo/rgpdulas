@@ -1,0 +1,155 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="horario">Horarios disponibles:</label>
+        <p-dropdown [options]="horarios" placeholder="Seleccione un horario" formControlName="horarioId" id="horario"
+          class="w-full inputfield" optionLabel="descripcion"
+          [cnsValidator]="f.horarioId.errors && f.horarioId.errors.required" (onChange)="onChangeHorario()">
+        </p-dropdown>
+
+      </div>
+      <div class="field col-12 md:col-12 lg:col-4 xl:col-4 inputFilter">
+        <label class="label-form" for="horario" *ngIf="f.horarioId.value">Descripción Horario:</label>
+        <div *ngIf="f.horarioId.value" style="padding-left: 15px;">
+          <div>Cantidad Fichas: <span style="font-weight: bold;">{{f.horarioId.value?.numeroFichas}}</span></div>
+          <div>Hora Inicio: <span style="font-weight: bold;">{{f.horarioId.value?.horaInicioDetalle}}</span>
+            Hora Fin: <span style="font-weight: bold;">{{f.horarioId.value?.horaFinDetalle}}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-2 xl:col-2">
+        <label class="label-form">Asignar Fecha Final</label>
+        <div style="padding-left: 25%;">
+          <p-inputSwitch formControlName="isFechaFin" (onChange)="onChangeFechaFin()"></p-inputSwitch>
+        </div>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="horario">Turno:</label>
+        <p-dropdown [options]="turnos" placeholder="Seleccione el turno" formControlName="turno" id="turno"
+          class="w-full inputfield" optionLabel="descripcion" optionValue="value"
+          [cnsValidator]="f.turno.errors && f.turno.errors.required" (onChange)="onChangeHorario()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-5 md:col-5 lg:col-2 xl:col-2 inputFilter">
+        <label class="label-form">Abreviatura interna: </label>
+        <div style="padding-left: 25%;">
+          <p-inputSwitch formControlName="abreviaturaActiva" (onChange)="onChangeAbreviaturaActiva()"></p-inputSwitch>
+        </div>
+      </div>
+
+      <div class="field col-7 md:col-7 lg:col-4 xl:col-4 inputFilter" *ngIf="f.abreviaturaActiva.value">
+        <label class="label-form">Abreviatura: </label>
+        <input pInputText type="text" class="p-ef" formControlName="abreviatura" tabindex="102"
+          [cnsValidator]="f.abreviatura.errors && f.abreviatura.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <label class="label-form">Fecha Inicio</label>
+        <p-calendar formControlName="fechaInicio" [cnsValidator]="f.fechaInicio.errors && f.fechaInicio.errors.required"
+          dateFormat="dd-mm-yy" [showIcon]="true" [minDate]="minDate" (onBlur)="onSelectFechaInicio()"
+          (onSelect)="onSelectFechaInicio()"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: f.isFechaFin.value?'':'none'}">
+        <label class="label-form">Fecha Fin</label>
+        <p-calendar formControlName="fechaFin" [cnsValidator]="f.fechaFin.errors && f.fechaFin.errors.required"
+          dateFormat="dd-mm-yy" [showIcon]="true"></p-calendar>
+      </div>
+    </div>
+
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="medico">Médico:</label>
+        <p-autoComplete [suggestions]="personas" (keyup.enter)="searchResponsable($event)"
+          formControlName="medicoPersonaId" (onSelect)="onSelectMedico()" [disabled]="data"
+          [cnsValidator]="f.medicoPersonaId.errors && f.medicoPersonaId.errors.required" field="nombres">
+          <ng-template let-personas pTemplate="item">
+            <div class="p-helper-clearfix">
+              {{personas.nombres}}
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-4 xl:col-4 inputFilter" style="display: none;">
+        <label class="label-form">Codigo Profesional</label>
+        <input pInputText type="text" class="p-ef" formControlName="codigoProfesional" tabindex="102"
+          [cnsValidator]="f.codigoProfesional.errors && f.codigoProfesional.errors.required">
+      </div>
+
+      <div class="col-12 md:col-12 lg:col-6 xl:col-6">
+        <div class="grid">
+          <div class="field col-12 md:col-12 lg:col-4 xl:col-4" *ngIf="f.horarioId.value">
+            <label class="label-form">Reconsultas Validas</label>
+            <div style="padding-left: 25%;">
+              <p-inputSwitch formControlName="reconsultaValida" (onChange)="onChangeFechaFin()"></p-inputSwitch>
+            </div>
+          </div>
+          <div class="field col-12 md:col-12 lg:col-8 xl:col-8" *ngIf="f.horarioId.value && f.reconsultaValida.value">
+            <span class="label-form">Cantidad Fichas Reconsultas</span>
+            <input pInputText type="number" class="p-ef" formControlName="cantidadReconsultas" tabindex="102"
+              [defaultValue]="0" [cnsValidator]="f.cantidadReconsultas.errors && f.cantidadReconsultas.errors.required">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-12 lg:col-6 xl:col-6">
+        <div class="grid">
+          <div class="field col-12 md:col-12 lg:col-4 xl:col-4" *ngIf="f.horarioId.value">
+            <label class="label-form">Limite de Programaciones</label>
+            <div style="padding-left: 25%;">
+              <p-inputSwitch formControlName="limiteProgramacion" (onChange)="onChangeFechaFin()"></p-inputSwitch>
+            </div>
+          </div>
+
+          <div class="field col-12 md:col-12 lg:col-8 xl:col-8" *ngIf="f.horarioId.value && f.limiteProgramacion.value">
+            <span class="label-form">Cantidad Fichas por Ventanilla</span>
+            <input pInputText type="number" class="p-ef" formControlName="reservasPermitidas" tabindex="102"
+              [defaultValue]="0" [cnsValidator]="f.reservasPermitidas.errors && f.reservasPermitidas.errors.required">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form">Días atención</label><br>
+        <p-selectButton [options]="diasAtencion" formControlName="diasAtencion" [multiple]="true"
+          optionLabel="descripcion" optionValue="value"
+          [cnsValidator]="f.diasAtencion.errors && f.diasAtencion.errors.required">
+        </p-selectButton>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Observación</span>
+        <textarea pInputTextarea class="p-ef" formControlName="observacion" tabindex="102"
+          [cnsValidator]="f.observacion.errors && f.observacion.errors.required"></textarea>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value !== null)?'':'none'}">
+        <label class="label-form">Estado</label><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

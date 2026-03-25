@@ -1,0 +1,100 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '50vw', '540px': '100vw'}"
+  [style]="{width: '40vw', 'max-height': '80vh'}" [header]="title" (onHide)="close(false)" [modal]="true"
+  styleClass="p-fluid scrollable-dialog"
+  [contentStyle]="{'overflow':'hidden', 'max-height': '85vh', 'display': 'flex', 'flex-direction': 'column'}"
+  [maximizable]="false" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+
+  <div class="dialog-content-wrapper" style="flex: 1; overflow-y: auto; max-height: 85vh;">
+    <div *ngIf="data?.estadoReservaId === 1" class="validate-container">
+      <button pButton type="button" class="p-button-success validate-button" icon="pi pi-check-circle"
+        label="✓ Validar Reserva" (click)="validateReservas()">
+      </button>
+    </div>
+    <app-detalle-asegurado [asegurado]="asegurado" [active]="toggle"></app-detalle-asegurado>
+
+    <div class="content-section implementation form-card">
+      <div class="text-right" *ngIf="!viewUserCreacion">
+        <p-button icon="pi pi-info-circle" (onClick)="viewUserCreation()"></p-button>
+      </div>
+      <div class="grid div-border" *ngIf="viewUserCreacion">
+        <div class="text-center col-12">
+          <span class="txt-creacion">Atención creada por:</span>
+        </div>
+        <div class="label-field-user col-3">
+          <label>Usuario:</label>
+        </div>
+        <div class="label-value-user col-3">
+          <label>{{ dataUserCreation?.usuarioCreacion}}</label>
+        </div>
+
+        <div class="label-field-user col-2">
+          <label>Fecha:</label>
+        </div>
+        <div class="label-value-user col-4">
+          <label>{{ dataUserCreation?.fechaCreacion | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+        </div>
+
+        <div class="text-center col-12" *ngIf="viewUserCreacion && dataUserCreation?.validadoVigencia">
+          <span class="txt-creacion">Validado por:</span>
+        </div>
+        <div class="label-field-user col-3" *ngIf="viewUserCreacion && dataUserCreation?.validadoVigencia">
+          <label>Usuario:</label>
+        </div>
+        <div class="label-value-user col-3" *ngIf="viewUserCreacion && dataUserCreation?.validadoVigencia">
+          <label>{{ dataUserCreation?.usuarioVigencia}}</label>
+        </div>
+
+        <div class="label-field-user col-2" *ngIf="viewUserCreacion && dataUserCreation?.validadoVigencia">
+          <label>Fecha:</label>
+        </div>
+        <div class="label-value-user col-4" *ngIf="viewUserCreacion && dataUserCreation?.validadoVigencia">
+          <label>{{ dataUserCreation?.fechaValidacionVigencia | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+        </div>
+
+        <div class="text-center col-12" *ngIf="viewUserCreacion && dataUserCreation?.tipoReprogramacion">
+          <span class="txt-creacion">Reprogramado por:</span>
+        </div>
+        <div class="label-field-user col-3" *ngIf="viewUserCreacion && dataUserCreation?.tipoReprogramacion">
+          <label>Usuario:</label>
+        </div>
+        <div class="label-value-user col-3" *ngIf="viewUserCreacion && dataUserCreation?.tipoReprogramacion">
+          <label>{{ dataUserCreation?.usuarioReprogramacion}}</label>
+        </div>
+
+        <div class="label-field-user col-2" *ngIf="viewUserCreacion && dataUserCreation?.tipoReprogramacion">
+          <label>Fecha:</label>
+        </div>
+        <div class="label-value-user col-4" *ngIf="viewUserCreacion && dataUserCreation?.tipoReprogramacion">
+          <label>{{ dataUserCreation?.fechaReprogramacion | date: 'dd/MM/yyyy - hh:mm:ss'}}</label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-danger w-full" icon="pi pi-trash" label="Eliminar"
+          (click)="deleteReserva()">
+        </button>
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-warning w-full" icon="pi pi-calendar-times" label="Reprogramar"
+          (click)="reprogramarReserva()">
+        </button>
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-info w-full" icon="pi pi-print" label="Imprimir"
+          (click)="imprimirReserva()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+<app-detail-rehabilitacion [data]="dataRehabilitacion" [action]="action" [toggle]="openDetailRehabilitacion"
+  (onClosed)="handleCloseDetalleRehabilitacion($event)">
+</app-detail-rehabilitacion>

@@ -1,0 +1,116 @@
+<!-- VIEW LIST HORARIO-EN-LINEA
+ ========================================= -->
+<!-- HEADER -->
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Habilitación Programaciones en Línea</span>
+  </div>
+</div>
+
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+      <div>
+        <input type="text" pInputText placeholder="Buscar" [(ngModel)]="search" (keyup.enter)="
+            getData(1, 10)
+          " />
+      </div>
+    </p-menubar>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="content-section implementation form-card">
+
+  <!-- BODY-HEADER -->
+  <div class="grid flex justify-content-cente.r">
+    <div class="col-8">
+
+      <!-- REGIONAL -->
+      <div class="grid">
+        <div class="lblFilter col-6"><label>Regional:</label></div>
+        <div class="inputFilter col-6">
+          <p-dropdown [options]="regionales" [(ngModel)]="regionalSelected" placeholder="Seleccione una regional"
+            (onChange)="onChangeRegional($event)" [filter]="true" optionLabel="descripcion" optionValue="id">
+          </p-dropdown>
+        </div>
+      </div>
+
+      <!-- CENTRO MÉDICO -->
+      <div class="grid">
+        <div class="lblFilter col-6"><label>Centro Médico:</label></div>
+        <div class="inputFilter col-6">
+          <p-dropdown [options]="centrosMedicos" [(ngModel)]="centroMedicoSelected"
+            placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico($event)" [filter]="true"
+            optionLabel="descripcion" optionValue="id">
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY-DETAIL -->
+  <div class="grid p-mt-1">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" [(selection)]="selectedItem" selectionMode="single"
+          (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center" style="width: 20%;">Rango Habilitación</th>
+              <th class="text-center" style="width: 15%;">Hora Apertura</th>
+              <th class="text-center" style="width: 15%;">Hora Cierre</th>
+              <th class="text-center" style="width: 20%;">Días Atención</th>
+              <th class="text-center" style="width: 20%;">Usuario</th>
+              <th class="text-center" style="width: 10%;">Estado</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td class="text-center">
+                <span class="p-column-title"><b>Rango-Habilitacion</b></span>{{
+                item.rangoHabilitacionDescripcion}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Hora Apertura</b></span>{{ item.horaApertura }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Hora Cierre</b></span>{{ item.horaCierre }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Días Atención</b></span>{{ getDiasAtencionTexto(item.diasAtencion) }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Usuario</b></span>{{ item.usuarioCreacion }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Estado</b></span><span
+                  [ngClass]="item.estadoRegistro ? 'dot-green' : 'dot-red'"></span>
+              </td>
+              <span class="p-column-title">
+                <div class="rowspan"></div>
+              </span>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+        <div class="flex flex-wrap card-container" style="max-width: 250px">
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-green"></span><span style="padding-left: 4px;">Activo</span>
+          </div>
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-red"></span><span style="padding-left: 4px;">Inactivo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<p-toast></p-toast>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<pgr-cns-horario-en-linea-form [params]="params" (onChange)="getData(1,10)"></pgr-cns-horario-en-linea-form>

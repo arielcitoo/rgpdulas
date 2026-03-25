@@ -1,0 +1,102 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+    [style]="{width: '80vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+
+    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+                <div class="grid">
+                    <div class="lblFilter col-5"><span>Asegurado:</span></div>
+                    <div class="lblDescription col-7">
+                        <span class="lbl-value">{{reserva?.asegurado?.nombres + ' '
+                            +reserva?.asegurado?.paterno + ' ' + reserva?.asegurado?.materno}}</span>
+                    </div>
+
+                    <div class="lblFilter col-5"><span>Codigo:</span></div>
+                    <div class="lblDescription col-7">
+                        <span class="lbl-value">
+                            {{reserva?.datosAsegurado?.matriculaTitular}}-{{reserva?.datosAsegurado?.codigo}}</span>
+                    </div>
+
+                    <div class="lblFilter col-5"><span>C.I.:</span></div>
+                    <div class="lblDescription col-7">
+                        <span class="lbl-value">{{reserva?.asegurado?.documentoIdentidad}}</span>
+                    </div>
+
+                    <div class="lblFilter col-5"><span>Fecha:</span></div>
+                    <div class="inputFilter col-7">
+                        <p-calendar formControlName="fechaReserva" selectionMode="single" [readonlyInput]="true"
+                            dateFormat="dd/mm/yy" [numberOfMonths]="1" (onSelect)="onChangeConsultorioHorario()"
+                            (onShow)="onCalendarShow()" (onMonthChange)="onCalendarMonthChange($event)"
+                            styleClass="custom-calendar">
+                        </p-calendar>
+                    </div>
+
+                    <div class="lblFilter col-5"><span>Horarios de Atención:</span></div>
+                    <div class="inputFilter col-7">
+                        <div class="div-border p-1">
+                            <div *ngFor="let hor of horarios">
+                                <span>{{ hor?.descripcion }} </span>
+                                <span class="lblPrompt">[{{ getDiasMarcados(hor?.diasAtencion) }}]</span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+                <p-listbox [options]="horas" formControlName="horaId" [metaKeySelection]="false"
+                    [listStyle]="{'max-height':'250px'}" [style]="{'width':'100%'}" optionValue="id"
+                    (onChange)="horaSelected($event)" optionLabel="horaDisponible"
+                    [cnsValidator]="f.horaId.errors && f.horaId.errors.required"
+                    emptyMessage="No se encontraron horarios disponibles para reprogramación">
+                    <ng-template pTemplate="header">
+                        <div class="grid w-full">
+                            <div class="col-4 text-center"><strong>Nro.</strong></div>
+                            <div class="col-4 text-center"><strong>Hora Disponible</strong></div>
+                            <div class="col-4 text-center"><strong>Adicional</strong></div>
+                        </div>
+                    </ng-template>
+                    <ng-template let-hora pTemplate="item">
+                        <div class="grid w-full">
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.numero}}</span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.horaDisponible}}</span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <span class="lbl-value">{{hora.isAdicional ? 'ADICIONAL': ''}}</span>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-listbox>
+                <div *ngIf="inhabilitaciones.length > 0" class="text-center">
+                    <h5>Inhabilitado</h5>
+                    <div *ngFor=" let item of inhabilitaciones">
+                        <p style="font-weight: 500;">{{item.descripcion}} DEL {{item.fechaInicio | date:'dd/MM/yyyy'}}
+                            AL {{item.fechaFin|
+                            date:'dd/MM/yyyy'}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

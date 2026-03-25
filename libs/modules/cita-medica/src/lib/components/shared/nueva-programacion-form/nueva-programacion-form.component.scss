@@ -1,0 +1,68 @@
+.img {
+    height: 140px;
+    width: 140px;
+}
+
+.img IMG {
+    // border: 1px solid #AFAFAF;
+    height: 100%;
+    width: auto;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 2rem;
+}
+
+@media only screen and (min-width: 1321px) and (max-width: 1450px) {
+    .img {
+        height: 120px !important;
+        width: 120px !important;
+    }
+
+}
+
+@media only screen and (min-width: 944px) and (max-width: 1320px) {
+    .img {
+        height: 115px !important;
+        width: 115px !important;
+    }
+
+}
+
+@media only screen and (min-width: 800px) and (max-width: 943px) {
+    .img {
+        height: 100px !important;
+        width: 100px !important;
+    }
+}
+
+.field-content {
+    margin-bottom: 0.6rem;
+}
+
+.lbl-estado-afiliacion {
+    font-weight: bold;
+    text-align: right;
+    margin-top: 4px;
+}
+
+.lbl-estado-empresa {
+    font-weight: bold;
+    text-align: right;
+    margin-top: 4px;
+}
+
+.txt-alerta {
+  // font-size: 15px;
+  font-family: 'Verdana', sans-serif;
+  min-width: 100%;
+  Font-Weight: bold;
+}
+
+
+.txt-alerta-vigencia {
+  font-size: 18px;
+  font-family: 'Verdana', sans-serif;
+  min-width: 100%;
+  Font-Weight: bold;
+  color: rgb(0, 128, 0);
+}

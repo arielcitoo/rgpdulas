@@ -1,0 +1,79 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '85vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Codigo Asegurado:</label>
+      <input type="text" pInputText placeholder="Matrícula" [(ngModel)]="searchMatricula"
+        (keyup.enter)="buscarMatricula()" class="matricula" />
+    </div>
+    <div class="col-12 md:col-5 lg:col-3 xl:col-3 text-center">
+      <label>Documento Identidad:</label>
+      <input type="text" pInputText placeholder="C.I." [(ngModel)]="searchCI" (keyup.enter)="buscarCarnet()" />
+    </div>
+    <div class="col-12 md:col-12 lg:col-6 xl:col-6 text-center">
+      <div class="grid">
+        <div class="col">
+          <label>Datos de Asegurado:</label>
+          <input type="text" pInputText placeholder="Nombres y Apellidos" [(ngModel)]="searchDatos"
+            (keyup.enter)="buscarDatos()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-table #dt1 [value]="listaAsegurados" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+    [loading]="loadingGrid">
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="text-center" style="width: 20%;">Codigo</th>
+        <th class="text-center" style="width: 20%;">C.I.</th>
+        <th class="text-center" style="width: 55%;">Paciente</th>
+        <th class="text-center" style="width: 5%;">Acción</th>
+
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr [pSelectableRow]="item" (mouseenter)="item.mostrarEnlaces = true" (mouseleave)="item.mostrarEnlaces = false"
+        [ngClass]="{
+        'tr-disponible': item?.estadoPrestamo == null ,
+        'tr-disponible': item?.estadoPrestamo == 1 ,
+        'tr-prestado': item?.estadoPrestamo == 2,
+        'tr-no-disponible': item?.estadoPrestamo == 3,
+      }">
+        <td>
+          <span class="p-column-title"><b>Codigo</b></span>
+          {{ item?.codigoAsegurado }}
+        </td>
+        <td>
+          <span class="p-column-title"><b>C.I.</b></span>
+          {{ item?.documentoIdentidad }}
+        </td>
+        <td>
+          <span class="p-column-title"><b>Paciente</b></span>
+          {{ item?.nombres +' '+ item?.paterno +' '+ item?.materno }}
+        </td>
+        <td class="text-right">
+          <a href="javascript:void(0)" (click)="entregar(item)" title="Entregar" class="run"
+            *ngIf="item?.mostrarEnlaces && (item?.estadoPrestamo == 0 || item?.estadoPrestamo == 1 || item?.estadoPrestamo == null)">
+            <i class="pi pi-fw pi-arrow-circle-up" style="font-size: 1.5rem;color: green;"></i>
+          </a>
+          <a href="javascript:void(0)" (click)="recepcionar(item)" title="Recepcionar" class="run"
+            *ngIf="item?.mostrarEnlaces && (item?.estadoPrestamo ==  2 || item?.estadoPrestamo == 3)">
+            <i class="pi pi-fw pi-arrow-circle-down" style="font-size: 1.5rem;color: red; "></i>
+          </a>
+        </td>
+        <span class="p-column-title">
+          <div class="rowspan"></div>
+        </span>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>
+<p-toast></p-toast>
+
+<pgr-cns-prestamo-form [toggle]="openFormPrestamo" [data]="dataPrestamo" [params]="paramsPrestamo"
+  (onClosed)="handleCloseFormPrestamo($event)">
+</pgr-cns-prestamo-form>

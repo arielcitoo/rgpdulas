@@ -1,0 +1,124 @@
+<div class="grid" *ngIf="consultoriosByUser">
+    <div class="col-12 text-center">
+        <span class="feature-title">ATENCIÓN DE PACIENTES</span>
+        <div class="grid">
+            <div class="col-6 text-right" *ngIf="regionales.length <= 1">
+                <span>Regional: </span>
+                <span style="font-weight: bold;">{{regional?.descripcion}}</span>
+            </div>
+            <div class="col-6" *ngIf="regionales.length > 1">
+                <div class="grid">
+                    <div class="col-6"></div>
+                    <div class="col-6">
+                        <p-dropdown [options]="regionales" [(ngModel)]="regionalSelected"
+                            placeholder="Seleccione una regional" (onChange)="onChangeRegional()" [filter]="true"
+                            optionLabel="descripcion" optionValue="id">
+                        </p-dropdown>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 text-left" *ngIf="centrosMedicos.length <= 1">
+                <span style=" padding-left: 10px;">Centro Médico: </span>
+                <span style="font-weight: bold;">{{centroMedico?.descripcion}}</span>
+            </div>
+            <div class="col-6" *ngIf="centrosMedicos.length > 1">
+                <div class="grid">
+                    <div class="col-6">
+                        <p-dropdown [options]="centrosMedicos" [(ngModel)]="centroMedicoSelected"
+                            placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico()"
+                            [filter]="true" optionLabel="descripcion" optionValue="id">
+                        </p-dropdown>
+                    </div>
+                    <div class="col-6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="grid" *ngIf="consultoriosByUser">
+    <div class="col-3">
+        <p-dropdown [options]="consultorioMedicos" [(ngModel)]="consultorioMedicoSelected"
+            placeholder="Seleccione un Consultorio - Medico" (onChange)="onSelectConsultorio()" [filter]="true"
+            optionLabel="search" [style]="{'width':'100%'}">
+            <ng-template let-item pTemplate="selectedItem">
+                <div class="p-clearfix selected-item text-center">
+                    <div class="consultorio">{{ item.consultorio }}</div>
+                    <small class="nombre">{{ item.nombres }}</small>
+                </div>
+            </ng-template>
+            <ng-template let-item pTemplate="item">
+                <div class="p-clearfix dropdown-item text-center">
+                    <div class="consultorio">{{ item.consultorio }}</div>
+                    <small class="nombre">{{ item.nombres }}</small>
+                </div>
+            </ng-template>
+        </p-dropdown>
+    </div>
+    <div class="col-4">
+        <div class="grid">
+
+            <div class="field col-1 md:col-1 lg:col-1 inputFilter content-center">
+                <button pButton type="button" class="Secondary" icon="pi pi-angle-double-down"
+                    (click)="addDay(0)"></button>
+            </div>
+            <div class="field col-1 md:col-1 lg:col-1 inputFilter content-center">
+                <button pButton type="button" class="Secondary" icon="pi pi-angle-double-left"
+                    (click)="addDay(-1)"></button>
+            </div>
+            <div class="field col-5 md:col-5 lg:col-5 inputFilter content-center">
+                <label class="lbl-value">{{dateDescription?.toUpperCase()}}</label>
+            </div>
+            <div class="field col-1 md:col-1 lg:col-1 inputFilter content-center">
+                <button pButton type="button" class="Secondary" icon="pi pi-angle-double-right"
+                    (click)="addDay(1)"></button>
+            </div>
+            <div class="field col-4 md:col-4 lg:col-4 inputFilter content-center">
+                <p-calendar [(ngModel)]="fechaReserva" dateFormat="dd-mm-yy" [showIcon]="true" id="fecha"
+                    [showIcon]="true" icon="pi pi-calendar" (onSelect)="selectDate()" inputId="inputFechaReserva">
+                </p-calendar>
+            </div>
+        </div>
+    </div>
+    <div class="col-5"><p-menubar [model]="menuTable"></p-menubar></div>
+</div>
+
+<div *ngIf="!consultoriosByUser" class="custom-alert">
+    <strong>Atención:</strong> Su usuario no está configurado para el uso de este módulo.
+</div>
+
+<pgr-cns-reservas-consultorio [consultorio]="consultorioMedicoSelected" [fechaReserva]="fechaReserva"
+    [regional]="regional" [centroMedico]="centroMedico" (activeReprogramacion)="handleActiveReprogramacion($event)">
+</pgr-cns-reservas-consultorio>
+
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+
+<p-sidebar [(visible)]="fullSideBar" [fullScreen]="true" [baseZIndex]="10000">
+    <h4>&nbsp;</h4>
+    <pgr-cns-pdf-viewer [pdf]="pdf" height="85vh"></pgr-cns-pdf-viewer>
+</p-sidebar>
+
+<pgr-cns-ficha-adicional-form [toggle]="openFormFichaAdicional" [consultorioMedico]="consultorioMedicoSelected"
+    (onClosed)="handleCloseForm($event)">
+</pgr-cns-ficha-adicional-form>
+
+<pgr-cns-busqueda-reservas [toggle]="openFormBusqueda" [centroMedicoId]="centroMedicoSelected"
+    (onClosed)="handleCloseBusquedaReservas($event)">
+</pgr-cns-busqueda-reservas>
+
+<pgr-cns-reprogramacion-form [data]="dataRepro" [toggle]="openFormRepro" (onClosed)="handleCloseReprogramacion($event)">
+</pgr-cns-reprogramacion-form>
+
+<pgr-cns-nueva-programacion-form [data]="dataRepro" [toggle]="openFormNuevaProgramacion"
+    (onClosed)="handleCloseNuevaProgramacion($event)"></pgr-cns-nueva-programacion-form>
+
+<app-busqueda-reservas-rehabilitacion [toggle]="openFormBusquedaRehabilitacion" [data]="dataBusquedaRehabilitacion"
+    (onClosed)="handleCloseBusquedaReservasRehabilitacion($event)">
+</app-busqueda-reservas-rehabilitacion>
+
+<app-programacion-rehabilitacion [data]="dataRepro" [toggle]="openFormNuevaProgramacionReha"
+    (onClosed)="handleCloseNuevaProgramacionRehabilitacion($event)">
+</app-programacion-rehabilitacion>
+
+<app-reprogramacion-reservas [data]="dataRepro" [toggle]="openFormReprogramacionReha"
+    (onClosed)="handleCloseReprogramacionRehabilitacion($event)">
+</app-reprogramacion-reservas>

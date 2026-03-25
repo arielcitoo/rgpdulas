@@ -1,0 +1,108 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+  [style]="{width: '80vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [maximizable]="false" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+  <br>
+  <div class="grid">
+    <div class="col-12 md:col-1 lg:col-1 xl:col-1 text-center">
+      <label>Primera Atención</label><br>
+      <p-inputSwitch [(ngModel)]="isNuevo"></p-inputSwitch>
+    </div>
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Codigo Asegurado:</label>
+      <input type="text" pInputText placeholder="Matrícula" [(ngModel)]="searchMatricula"
+        (keyup.enter)="buscarMatricula()" class="matricula" />
+    </div>
+    <div class="col-12 md:col-5 lg:col-3 xl:col-3 text-center">
+      <label>Documento Identidad:</label>
+      <input type="text" pInputText placeholder="C.I." [(ngModel)]="searchCI" (keyup.enter)="buscarCarnet()" />
+    </div>
+    <div class="col-12 md:col-12 lg:col-5 xl:col-5 text-center">
+      <div class="grid">
+        <div class="col">
+          <label>Datos de Asegurado:</label>
+          <input type="text" pInputText placeholder="Nombres y Apellidos" [(ngModel)]="searchDatos"
+            (keyup.enter)="buscarDatos()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-section implementation form-card">
+    <div *ngIf="total === 0" class="text-center">
+      <span style="font-weight: bold;">SIN REGISTROS</span>
+    </div>
+    <div class="grid p-mt-1" *ngIf="total>0">
+      <div class="col-12">
+        <div class="card">
+          <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+            (onRowSelect)="onRowSelect()" (onRowUnselect)="onRowUnselect()" styleClass="p-datatable-striped"
+            [(selection)]="selectedItem" scrollHeight="calc(100vh - 420px)">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center">Codigo Asegurado</th>
+                <th class="text-center">Paterno</th>
+                <th class="text-center">Materno</th>
+                <th class="text-center">Nombres</th>
+                <th class="text-center">C.I.</th>
+                <th class="text-center">Matrícula</th>
+                <th class="text-center">Parentesco</th>
+                <th class="text-center">Estado</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr [pSelectableRow]="item" (dblclick)="onRowDoubleClickAlternative(item)">
+                <td class="text-center">
+                  <span class="p-column-title"><b>Codigo Asegurado</b></span>{{ item.codigoAsegurado }}
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Paterno</b></span>{{ item.paterno }}
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Materno</b></span>{{ item.materno }}
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Nombres</b></span>{{ item.nombres }}
+                </td>
+                <td class="text-center">
+                  <span class="p-column-title"><b>C.I.</b></span>{{ item.documentoIdentidad }}
+                </td>
+                <td class="text-center">
+                  <span class="p-column-title"><b>Matrícula</b></span>{{ item.matricula }}
+                </td>
+                <td class="text-center">
+                  <span class="p-column-title"><b>Parentesco</b></span>{{ item.tipoParentesco }}
+                </td>
+                <td class="text-center">
+                  <span class="p-column-title"><b>Estado</b></span><span style="font-weight: bold;"
+                    [ngStyle]="{'color': item.parametroEstadoId === '1' ? 'green' : item.parametroEstadoId === '2'? '#F9AB0E' : item.parametroEstadoId === '3' ? 'red' : '#fff'}">{{
+                    item.estado }}</span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+    </div>
+    <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      <button pButton type="button" class="p-button-secondary w-full " icon="pi pi-user-plus"
+        label="Registro Atención Particular" [disabled]="selectedItem" (click)="registroNoAsegurado()">
+      </button>
+    </div>
+    <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+      <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Asignar"
+        [disabled]="!selectedItem" (click)="asignarAsegurado()">
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<pgr-cns-no-asegurado [toggle]="openFormNoAsegurado" (onClosed)="handleCloseForm($event)"
+  (onSucces)="handleCloseSucces($event)">
+</pgr-cns-no-asegurado>
+
+
+<p-toast></p-toast>

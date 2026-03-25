@@ -1,0 +1,60 @@
+<div class="topbar">
+  <div class="topbar-main">
+    <a href="#" id="menu-button" (click)="app.onMenuButtonClick($event)">
+      <span class="pi pi-bars"></span>
+    </a>
+
+    <a href="/admin">
+      <img alt="pgrCNS" id="logo-pgr" src="assets/layout/images/logo-pgr.png" class="logo" style="width: 100px" />
+    </a>
+
+    <div class="app-name hidden md:inline-flex">
+      <a href="/admin">Caja Nacional de Salud <br *ngIf="regional.length>0" />
+        <p class="lbl-regional" *ngIf="regional.length>0">{{regional}}</p>
+      </a>
+
+    </div>
+    <div style="float: right">
+
+      <span class="fa-stack has-badge cns-manuales" (click)="onManualButtonClick($event)">
+        <i class="fa fa-circle fa-stack-2x header-icon"></i>
+        <i class="fa fa-book fa-stack-1x fa-inverse"></i>
+        <!-- <span class="tq-badge">{{ app.totalNotifications }}</span> -->
+      </span>
+
+      <!-- <span class="fa-stack has-badge cns-notification" (click)="onConfigButtonClick($event)">
+        <i class="fa fa-circle fa-stack-2x" style="color: #024c45"></i>
+        <i class="fa fa-bell fa-stack-1x fa-inverse"></i>
+        <span class="tq-badge">{{ app.totalNotifications }}</span>
+      </span> -->
+
+      <a href="#" id="user-display" style="display: inline-block" (click)="app.onTopbarMenuButtonClick($event)">
+        <span class="username">{{ user?.name | titlecase }}</span>
+        <span class="userrole">{{ user?.username | titlecase }}</span>
+        <img alt="main logo" src="/assets/layout/images/user-cns.png" style="background-color: white" />
+      </a>
+    </div>
+
+    <ul id="topbar-menu" class="fadeInDown animated" [ngClass]="{ 'topbar-menu-visible': app.topbarMenuActive }">
+      <li #settings [ngClass]="{ 'menuitem-active': app.activeTopbarItem === settings }">
+        <a href="#" (click)="setting($event)">
+          <i class="topbar-icon pi pi-cog"></i>
+          <span class="topbar-item-name">&nbsp;&nbsp;Administrar Cuenta</span>
+        </a>
+      </li>
+      <li #settings [ngClass]="{ 'menuitem-active': app.activeTopbarItem === settings }">
+        <a href="#" routerLink="/admin/usuario/perfil">
+          <i class="topbar-icon pi pi-user"></i>
+          <span class="topbar-item-name">&nbsp;&nbsp;Mi perfil</span>
+        </a>
+        <a href="#" (click)="app.logout()">
+          <i class="topbar-icon fa fa-fw fa-sign-out"></i>
+          <span class="topbar-item-name">Cerrar sesión</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <!-- <p-progressBar *ngIf="isShowingRouteLoadIndicator" mode="indeterminate" [style]="{'height': '6px'}"></p-progressBar> -->
+
+  <pgr-cns-menu></pgr-cns-menu>
+</div>

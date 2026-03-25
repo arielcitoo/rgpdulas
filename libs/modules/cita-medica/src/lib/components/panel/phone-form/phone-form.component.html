@@ -1,0 +1,28 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '50vw', '540px': '100vw'}"
+    [style]="{width: '40vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="p-fluid formgrid grid">
+            <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+                <label class="label-form" for="consultorio">Celular:</label>
+                <input pInputText type="number" class="p-ef" formControlName="celular" tabindex="102"
+                    [cnsValidator]="f.celular.errors && f.celular.errors.required">
+            </div>
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+<p-toast></p-toast>

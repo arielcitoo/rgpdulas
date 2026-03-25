@@ -1,0 +1,72 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+    [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="p-fluid formgrid grid">
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <span class="label-form">Descripción:</span>
+                <input pInputText type="text" class="p-ef" formControlName="descripcion" tabindex="102"
+                    [cnsValidator]="f.descripcion.errors && f.descripcion.errors.required">
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <span class="label-form">Abreviatura:</span>
+                <input pInputText type="text" class="p-ef" formControlName="abreviatura" tabindex="102"
+                    [cnsValidator]="f.abreviatura.errors && f.abreviatura.errors.required">
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <span class="label-form">Número Centro:</span>
+                <input pInputText type="number" class="p-ef" formControlName="numeroCentro" tabindex="102"
+                    [cnsValidator]="f.numeroCentro.errors && f.numeroCentro.errors.required">
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <span class="label-form">Codigo:</span>
+                <input pInputText type="text" class="p-ef" formControlName="codigo" tabindex="102"
+                    [cnsValidator]="f.codigo.errors && f.codigo.errors.required">
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+                <label class="label-form" for="tipoCentro">Tipo Centro:</label>
+                <p-dropdown [options]="tiposCentroMedico" placeholder="Seleccione el tipo de centro"
+                    formControlName="tipoCentroMedicoId" id="tipoCentro" class="w-full inputfield"
+                    optionLabel="descripcion" optionValue="id"
+                    [cnsValidator]="f.tipoCentroMedicoId.errors && f.tipoCentroMedicoId.errors.required">
+                </p-dropdown>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+                <label class="label-form" for="nivelAtencion">Nivel Atención:</label>
+                <p-dropdown [options]="nivelAtencion" placeholder="Seleccione el nivel de atención"
+                    formControlName="nivelAtencionId" id="nivelAtencion" class="w-full inputfield"
+                    optionLabel="descripcion" optionValue="id"
+                    [cnsValidator]="f.nivelAtencionId.errors && f.nivelAtencionId.errors.required">
+                </p-dropdown>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <label class="label-form">Eliminación Reservas Vigencia</label>
+                <div>
+                    <p-inputSwitch formControlName="eliminacionReservas"></p-inputSwitch>
+                </div>
+            </div>
+        </div>
+
+    </form>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+<p-toast></p-toast>

@@ -1,0 +1,65 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form" for="horario">Medico:</label>
+        <p-dropdown [options]="consultorioHorarios" placeholder="Seleccione un médico"
+          formControlName="consultorioHorarioId" id="horario" class="w-full inputfield"
+          optionLabel="horario_descripcion"
+          [cnsValidator]="f.consultorioHorarioId.errors && f.consultorioHorarioId.errors.required"
+          (onChange)="onChangeConsultorioHorario()">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-12 xl:col-12 inputFilter">
+        <label class="label-form">Días atención</label><br>
+        <p-selectButton [options]="diasAtencion" formControlName="diasAtencion" [multiple]="true"
+          optionLabel="descripcion" optionValue="value"
+          [cnsValidator]="f.diasAtencion.errors && f.diasAtencion.errors.required">
+        </p-selectButton>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Hora Inicio Atención:</span>
+        <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaInicioAtencion" (onBlur)="calculoFichas()"
+          [cnsValidator]="f.horaInicioAtencion.errors && f.horaInicioAtencion.errors.required" (tabindex)="0">
+        </p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Hora Fin Atención:</span>
+        <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaFinAtencion" (onBlur)="calculoFichas()"
+          [cnsValidator]="f.horaFinAtencion.errors && f.horaFinAtencion.errors.required" (tabindex)="0">
+        </p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Cantidad Fichas</span>
+        <input pInputText type="number" class="p-ef" formControlName="cantidadFichas" tabindex="102" [disabled]="true"
+          [cnsValidator]="f.cantidadFichas.errors && f.cantidadFichas.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value != null)?'':'none'}">
+        <label class="label-form">Estado</label><br>
+        <p-inputSwitch formControlName="estado"></p-inputSwitch>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

@@ -1,0 +1,255 @@
+<div class="grid">
+  <div class="col-12 md:col-4 lg:col-4 text-center">
+    <p-dropdown
+      [options]="gestiones"
+      [(ngModel)]="selectedGestion"
+      optionLabel="gestion"
+      (onChange)="onChangeGestion($event)"
+    ></p-dropdown>
+  </div>
+  <div class="col-12 md:col-4 lg:col-4 text-center">
+    <p-dropdown
+      [options]="meses"
+      [(ngModel)]="selectedMes"
+      optionLabel="nombre"
+      (onChange)="onChangeMeses($event)"
+    ></p-dropdown>
+  </div>
+  <div class="col-12 md:col-4 lg:col-4 text-center"></div>
+
+  <div class="col-12 md:col-8 lg:col-8">
+    <div class="grid mt-3">
+      <div class="col-12">
+        <div class="card">
+          <p-table
+            #grid
+            [value]="dataTarjeta?.tarjeta"
+            selectionMode="single"
+            [responsive]="true"
+            styleClass="p-datatable-striped"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-center">Nro</th>
+                <th class="text-center">Día</th>
+                <th class="text-center">Entrada</th>
+                <th class="text-center">Salida</th>
+                <th class="text-center">Entrada</th>
+                <th class="text-center">Salida</th>
+                <th class="text-center">Observaciones</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr [pSelectableRow]="item" (click)="showResponsiveDialog(item)">
+                <td>
+                  <span class="p-column-title"><b>Nro</b></span>
+
+                  <span>{{ item.nro }}</span>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Dia</b></span>
+                  <p class="p-column-val-p">
+                    <b>{{ item.diaCompleto }}</b>
+                  </p>
+                  <p class="p-column-val-g">
+                    <b>{{ item.dia }}</b>
+                  </p>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Entrada</b></span>
+                  <p class="def-time">{{ item.horaEM }}</p>
+                  <p class="{{ item.minAtraso1 > 0 ? 'text-color' : '' }}">
+                    {{ item.entradaM }}
+                  </p>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Salida</b></span>
+                  <p class="def-time">{{ item.horaSM }}</p>
+                  <p>{{ item.salidaM }}</p>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Entrada</b></span>
+                  <p class="def-time">{{ item.horaET }}</p>
+                  <p class="{{ item.minAtraso2 > 0 ? 'text-color' : '' }}">
+                    {{ item.entradaT }}
+                  </p>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Salida</b></span>
+                  <p class="def-time">{{ item.horaST }}</p>
+                  <p>{{ item.salidaT }}</p>
+                </td>
+                <td>
+                  <span class="p-column-title"><b>Observación</b></span>
+                  <p-tag
+                    *ngFor="let permiso of item.permisos"
+                    styleClass="mr-2"
+                    severity="{{ permiso.tipo }}"
+                    value="{{ permiso.titulo }}"
+                    pTooltip="{{ permiso.observacion }}"
+                    tooltipPosition="top"
+                  ></p-tag>
+                  <!-- {{ item.observaciones }} -->
+                </td>
+
+                <span class="p-column-title"><div class="rowspan"></div></span>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-4 lg:col-4">
+    <h4 class="text-center">DETALLE DE ASISTENCIA</h4>
+    <div>
+      <p-messages severity="success">
+        <ng-template pTemplate>
+          <i class="pi pi-calendar-times lbl-image"></i>
+          <div class="ml-2 valor">{{ dataTarjeta?.nombreHorario }}</div>
+        </ng-template>
+      </p-messages>
+      <p-messages severity="success">
+        <ng-template pTemplate>
+          <i class="pi pi-circle-on lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.nroDiaTrabajar }}</span> días a
+            trabajar
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages severity="success">
+        <ng-template pTemplate>
+          <i class="pi pi-chevron-circle-left lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.toleranciaMinutos }}</span>
+            minutos de tolerancia
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{
+          dataTarjeta?.retrasoMinutos == 0
+            ? 'success'
+            : dataTarjeta?.retrasoMinutos < 105
+            ? 'warn'
+            : 'error'
+        }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-chevron-circle-left lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.retrasoMinutos }}</span> minutos
+            de atrasos
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{
+          dataTarjeta?.restanteMinutos <= 105
+            ? 'error'
+            : dataTarjeta?.restanteMinutos > 105 &&
+              dataTarjeta?.restanteMinutos < 210
+            ? 'warn'
+            : 'success'
+        }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-chevron-circle-left lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.restanteMinutos }}</span>
+            minutos restantes
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{ dataTarjeta?.abandonoIngreso == 0 ? 'success' : 'error' }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-caret-right lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.abandonoIngreso }}</span>
+            abandonos ingreso
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{ dataTarjeta?.abandonoSalida == 0 ? 'success' : 'error' }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-caret-left lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.abandonoSalida }}</span>
+            abandono salida
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{
+          dataTarjeta?.faltasDiaCompleto == 0 ? 'success' : 'error'
+        }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-caret-down lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.faltasDiaCompleto }}</span>
+            falta día completo
+          </div>
+        </ng-template>
+      </p-messages>
+      <p-messages
+        severity="{{ dataTarjeta?.totalFaltas == 0 ? 'success' : 'error' }}"
+      >
+        <ng-template pTemplate>
+          <i class="pi pi-times-circle lbl-image"></i>
+          <div class="ml-2">
+            <span class="valor">{{ dataTarjeta?.totalFaltas }}</span> total
+            faltas
+          </div>
+        </ng-template>
+      </p-messages>
+    </div>
+  </div>
+</div>
+<p-dialog
+  header="{{ eventos?.fechaformato }}"
+  [(visible)]="displayResponsive"
+  [modal]="true"
+  [breakpoints]="{ '960px': '75vw' }"
+  [style]="{ width: '50vw' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <div class="col-12 md:col-12 lg:col-12">
+    <div class="media mb-12 mb-xl-0" *ngIf="eventos?.marcacionExcepcion">
+      <span class="lbl-text">Marcaciones</span>
+      <ul class="lbl-value-local">
+        <p-tag
+          *ngFor="let ex of eventos?.marcacionExcepcion"
+          styleClass="mr-2"
+          severity="warning"
+          value="{{ ex }}"
+        ></p-tag>
+      </ul>
+    </div>
+    <div class="media mb-12 mb-xl-0" *ngIf="eventos?.permisos">
+      <span class="lbl-text" >Observaciones</span>
+      <ul class="lbl-value-local">
+        <li *ngFor="let p of eventos?.permisos">
+          {{ p.titulo }} {{ p.observacion }}
+        </li>
+      </ul>
+    </div>
+    <div class="media mb-12 mb-xl-0" *ngIf="!eventos?.permisos && !eventos?.marcacionExcepcion">
+      <h1 class="text-center">Sin información</h1>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      (click)="displayResponsive = false"
+      label="Cerrar"
+      styleClass="p-button-text"
+    ></p-button>
+  </ng-template>
+</p-dialog>

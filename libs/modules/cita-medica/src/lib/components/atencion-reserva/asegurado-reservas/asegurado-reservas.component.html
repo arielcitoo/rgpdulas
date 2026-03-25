@@ -1,0 +1,84 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '90vw', '640px': '100vw'}"
+    [style]="{width: '70vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [maximizable]="false" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <br>
+    <div class="content-section implementation form-card">
+        <div class="grid">
+            <div class="col-12 md:col-3"></div>
+            <div class="col-12 md:col-6">
+                <div class="grid">
+                    <div class="lblFilter col-5"><label>Buscar:</label></div>
+                    <div class="inputFilter col-7">
+                        <input type="text" pInputText placeholder="C.I. o Matrícula" [(ngModel)]="search"
+                            (keyup.enter)="getData()" class="txtSearch" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 md:col-3"></div>
+        </div>
+
+        <p-table #dt1 [value]="listReservas" dataKey="id" [showCurrentPageReport]="true" *ngIf="listReservas.length>0"
+            [loading]="loadingGrid" selectionMode="single" scrollHeight="calc(100vh - 320px)">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th class="text-center" style="width: 6%;">N°</th>
+                    <th class="text-center" style="width: 7%;">Horario</th>
+                    <th class="text-center" style="width: 17%;">Consultorio</th>
+                    <th class="text-center" style="width: 30%;">Paciente</th>
+                    <th class="text-center" style="width: 20%;">Fecha Reserva</th>
+                    <th class="text-center" style="width: 20%;">Tipo Atención</th>
+
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+                <tr [pSelectableRow]="item" [ngClass]="{
+                      'tr-reserva-ventanilla': item?.estadoReservaId === 1 && (item?.tipoReserva < 3 || item?.tipoReserva === 9),
+                      'tr-reservado':  item?.estadoReservaId === 1 && item?.tipoReserva === 3,
+                      'tr-verificado': item?.estadoReservaId === 2,
+                      'tr-atendido':  item?.estadoReservaId === 3,
+                      'tr-no-atendido': item?.estadoReservaId === 4
+                    }">
+                    <td class="text-center">
+                        <span class="p-column-title"><b>N° Ficha</b></span><span
+                            style="font-weight: bold;">{{item?.hora?.numero}}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="p-column-title"><b>Horario</b></span><span
+                            style="font-weight: bold;">{{item?.hora?.isAdicional?
+                            'Extra': item?.hora?.inicioDetalle}}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="p-column-title"><b>Consultorio</b></span><span
+                            style="font-weight: bold;">{{item?.consultorio}}</span>
+                    </td>
+                    <td [ngClass]="{'text-center': item?.inhabilitado === true }">
+                        <span class="p-column-title"><b>Paciente</b></span>
+                        {{
+                        item?.noAseguradoId > 0?
+                        (item?.noAsegurado?.nombres +' '+ item?.noAsegurado?.paterno +' '+
+                        item?.noAsegurado?.materno):
+                        (item?.asegurado?.nombres +' '+ item?.asegurado?.paterno +' '+
+                        item?.asegurado?.materno)
+                        }}
+                    </td>
+                    <td class="text-center">
+                        <span class="p-column-title"><b>Fecha Atención</b></span><span
+                            style="font-weight: bold;">{{item?.fechaReserva | date: 'dd/MM/yyyy'}}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="p-column-title"><b>Tipo Atención</b></span><span
+                            style="font-weight: bold;">{{item?.tipoReserva === 3?
+                            'Reconsulta':item?.isNuevo?
+                            'Nueva': 'Regular'}}</span>
+                    </td>
+                    <span class="p-column-title">
+                        <div class="rowspan"></div>
+                    </span>
+                </tr>
+            </ng-template>
+        </p-table>
+        <div class="text-center" *ngIf="listReservas.length === 0 && mostrarAlerta">
+            <label class="lbl-value">No se encontraron registros</label>
+        </div>
+    </div>
+</p-dialog>

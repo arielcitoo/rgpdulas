@@ -1,0 +1,65 @@
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+    </p-menubar>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+  <div class="grid p-mt-1">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+          styleClass="p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Número Ficha</th>
+              <th class="text-center">Inicio</th>
+              <th class="text-center">Fin</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center">Adicional</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td class="text-center">
+                <span class="p-column-title"><b>Número Ficha</b></span>{{ item.numero }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Inicio</b></span>{{ item.inicioDetalle }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Fin</b></span>{{ item.finDetalle }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Estado</b></span><span
+                  [ngClass]="item.estado ? 'dot-green' : 'dot-red'"></span>
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Adicional</b></span><span
+                  [ngClass]="item.isAdicional ? 'dot-green' : ''"></span>
+              </td>
+              <span class="p-column-title">
+                <div class="rowspan"></div>
+              </span>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+        <div class="flex flex-wrap card-container" style="max-width: 250px">
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-green"></span><span style="padding-left: 4px;">Activo</span>
+          </div>
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-red"></span><span style="padding-left: 4px;">Inactivo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>
+<pgr-cns-horas-by-horario-form [toggle]="openForm" [horario]="dataHorario" (onClosed)="handleCloseForm($event)">
+</pgr-cns-horas-by-horario-form>

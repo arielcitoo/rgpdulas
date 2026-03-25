@@ -1,0 +1,107 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+    [style]="{width: '70vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="p-fluid formgrid grid">
+            <div class="field col-12 md:col-8 lg:col-6 xl:col-6 inputFilter">
+                <label class="label-form" for="medico">Médico:</label>
+                <p-autoComplete [suggestions]="usuarios" (keyup.enter)="searchUsuarios($event)"
+                    formControlName="usuario" [disabled]="data"
+                    [cnsValidator]="f.usuario.errors && f.usuario.errors.required" field="nombres">
+                    <ng-template let-user pTemplate="item">
+                        <div class="p-helper-clearfix">
+                            {{user.nombres}}
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+
+            <div class="field col-6 md:col-2 lg:col-3 xl:col-3">
+                <label class="label-form">Admin</label><br>
+                <p-inputSwitch formControlName="isAdmin"></p-inputSwitch>
+            </div>
+
+            <div class="field col-6 md:col-2 lg:col-3 xl:col-3">
+                <label class="label-form">Estado</label><br>
+                <p-inputSwitch formControlName="estado"></p-inputSwitch>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <p-dropdown [options]="regionales" formControlName="regionalId" placeholder="Seleccione una regional"
+                    (onChange)="onChangeRegional()" [filter]="true" optionLabel="descripcion" optionValue="id">
+                </p-dropdown>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+                <p-dropdown [options]="centrosMedicos" formControlName="centroMedicoId"
+                    placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico()" [filter]="true"
+                    optionLabel="descripcion" optionValue="id">
+                </p-dropdown>
+            </div>
+        </div>
+    </form>
+
+    <div class="grid">
+        <!-- Tabla Izquierda -->
+        <div class="col-5">
+            <input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchBusqueda"
+                (keyup.enter)="filterConsultorios()" class="w-full" *ngIf="filteredConsultoriosLeft.length>0" />
+            <p-table #dt1 [value]=" filteredConsultoriosLeft" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+                selectionMode="multiple" [(selection)]="selectedConsultoriosLeft" scrollHeight="calc(100vh - 500px)">
+                <ng-template pTemplate="header">
+                    <!-- Aquí podrías agregar encabezados si es necesario -->
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                    <tr [pSelectableRow]="item">
+                        <td class="text-center">{{item?.descripcion}}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <!-- Botones para mover -->
+        <div class="col-1 text-center">
+            <button pButton type="button" icon="pi pi-angle-right" (click)="moveToRight()"
+                [disabled]="selectedConsultoriosLeft.length === 0" *ngIf="filteredConsultoriosLeft.length>0"></button>
+            <button pButton type="button" icon="pi pi-angle-left" (click)="moveToLeft()"
+                [disabled]="selectedConsultoriosRight.length === 0"
+                *ngIf="filteredConsultoriosRightCopy.length>0"></button>
+        </div>
+
+        <!-- Tabla Derecha -->
+        <div class="col-6">
+            <input type="text" pInputText placeholder="Buscar" [(ngModel)]="searchBusquedaRight"
+                (keyup.enter)="filterConsultoriosRight()" class="w-full"
+                *ngIf="filteredConsultoriosRightCopy.length>0" />
+            <p-table #dt2 [value]="filteredConsultoriosRight" dataKey="id" [rows]="10" [showCurrentPageReport]="true"
+                selectionMode="multiple" [(selection)]="selectedConsultoriosRight" scrollHeight="calc(100vh - 500px)">
+                <ng-template pTemplate="header">
+                    <th class="text-center" style="width: 55%;">Centro Medico</th>
+                    <th class="text-center" style="width: 45%;">Consultorio</th>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                    <tr [pSelectableRow]="item">
+                        <td class="text-center">{{item?.centroMedico?.descripcion}}</td>
+                        <td class="text-center">{{item?.descripcion}}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+<p-toast></p-toast>

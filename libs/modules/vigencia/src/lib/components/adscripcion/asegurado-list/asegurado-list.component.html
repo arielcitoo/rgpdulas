@@ -1,0 +1,109 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Adscripcion de Consultorios</span>
+  </div>
+</div>
+<div class="grid">
+  <div class="col text-center">
+    <span>Regional: </span><span style="font-weight: bold;">{{regional?.descripcion}}</span>
+    <span style="padding-left: 10px;">Centro Médico: </span><span
+      style="font-weight: bold;">{{centroMedico?.descripcion}}</span>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Matrícula:</label>
+      <input type="text" pInputText placeholder="Matrícula" [(ngModel)]="searchMatricula"
+        (keyup.enter)="buscarMatricula()" class="matricula" (click)="changeTipoBusqueda(2)" />
+    </div>
+    <div class="col-12 md:col-6 lg:col-3 xl:col-3 text-center">
+      <label>Documento Identidad:</label>
+      <input type="text" pInputText placeholder="C.I." [(ngModel)]="searchCI" (keyup.enter)="buscarCarnet()"
+        (click)="changeTipoBusqueda(1)" />
+    </div>
+    <div class="col-12 md:col-12 lg:col-6 xl:col-6 text-center">
+      <label>Datos de Asegurado:</label>
+      <input type="text" pInputText placeholder="Nombres y Apellidos" [(ngModel)]="searchDatos"
+        (keyup.enter)="buscarDatos()" (click)="changeTipoBusqueda(3)" />
+    </div>
+  </div>
+  <div class="grid">
+    <div class="col-9"></div>
+    <div class="col-3">
+      <div class="grid">
+        <div class="col-6">
+          <button pButton type="button" class="p-button-success w-full" icon="pi pi-search" label="Buscar"
+            (click)="buscar()">
+          </button>
+        </div>
+        <div class="col-6">
+          <button pButton type="button" class="secundary w-full" icon="pi pi-trash" label="Limpiar" (click)="limpiar()">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid p-mt-1" *ngIf="total>0">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" selectionMode="single" [loading]="loadingGrid" [responsive]="true"
+          selectionMode="single" (onRowSelect)="onRowSelect()" (onRowUnselect)="onRowUnselect()" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped" [(selection)]="selectedItem">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Matrícula</th>
+              <th>C.I.</th>
+              <th>Paterno</th>
+              <th>Materno</th>
+              <th>Nombres</th>
+              <th>Seguro</th>
+              <th>Parentesco</th>
+              <th>Ubicación</th>
+              <th>Estado</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td>
+                <span class="p-column-title"><b>Matrícula</b></span>{{ item.matricula }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>C.I.</b></span>{{ item.documentoIdentidad }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Paterno</b></span>{{ item.paterno }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Materno</b></span>{{ item.materno }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Nombres</b></span>{{ item.nombres }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Seguro</b></span>{{ item.tipoSeguro }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Parentesco</b></span>{{ item.tipoParentesco }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Ubicación</b></span>{{ item.regional }}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Estado</b></span>{{ item.parametroEstadoId == 1? 'ACTIVO'
+                :item.parametroEstadoId == 2? 'BAJA TEMPORAL' :item.parametroEstadoId == 3? 'BAJA DEFINITIVA': '' }}
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>
+<!-- <pgr-cns-reserva-form [toggle]="openForm" [data]="dataForm" (onClosed)="handleCloseForm($event)"></pgr-cns-reserva-form> -->

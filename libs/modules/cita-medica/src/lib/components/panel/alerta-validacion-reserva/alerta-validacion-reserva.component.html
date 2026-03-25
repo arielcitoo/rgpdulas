@@ -1,0 +1,44 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '50vw', '640px': '100vw'}"
+  [style]="{width: '40vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+
+  <div class="alertas-container" *ngIf="alertas && alertas.length > 0">
+    <div *ngFor="let alerta of alertas; let i = index" class="alerta-item" [ngClass]="{
+        'alerta-type-1': alerta.type === 1,
+        'alerta-type-2': alerta.type === 2,
+        'alerta-type-3': alerta.type === 3,
+        'alerta-type-4': alerta.type === 4
+      }">
+      <div class="alerta-icon">
+        <i class="pi" [ngClass]="{
+          'pi-exclamation-triangle': alerta.type === 1 || alerta.type === 2,
+          'pi-times-circle': alerta.type === 3 || alerta.type === 4
+        }"></i>
+      </div>
+      <div class="alerta-content">
+        <span class="alerta-message" [innerHTML]="alerta.message"></span>
+      </div>
+    </div>
+  </div>
+  <br>
+  <div>
+    ¿Autoriza continuar con la habilitación?
+  </div>
+
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+        <button pButton type="button" class="p-button-danger w-full" icon="pi pi-times-circle" label="Cancelar"
+          (click)="close(false)">
+        </button>
+      </div>
+      <div class="col-12 md:col-6 lg:col-6 xl:col-6">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Continuar de todos modos"
+          (click)="close(true)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

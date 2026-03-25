@@ -1,0 +1,222 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '70vw', '640px': '100vw'}"
+    [style]="{width: '65vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <br>
+    <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+        <div class="p-fluid formgrid grid">
+            <div class="field col-12 md:col-12 lg:col-10 xl:col-10">
+                <span class="label-form">Descripción</span>
+                <input pInputText type="text" class="p-ef" formControlName="descripcion" tabindex="102"
+                    [cnsValidator]="f.descripcion.errors && f.descripcion.errors.required">
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-2 xl:col-2">
+                <label class="label-form">Horario Completo</label><br>
+                <p-inputSwitch formControlName="horarioCompleto" (onChange)="changeHorarioCompleto()"></p-inputSwitch>
+            </div>
+
+            <div class="field col-12 md:col-6 lg:col-4 xl:col-4">
+                <label class="label-form">Fecha Inicio</label>
+                <p-calendar formControlName="fechaInicio"
+                    [cnsValidator]="f.fechaInicio.errors && f.fechaInicio.errors.required" dateFormat="dd-mm-yy"
+                    [showIcon]="true" (onBlur)="onSelectFechaInicio()"
+                    (onSelect)="onSelectFechaInicio()"></p-calendar>
+                <div *ngIf="dataForm.errors?.fechaInvalidas" style="color: red;">
+                    La fecha inicio no puede ser mayor que la fecha fin.
+                </div>
+            </div>
+
+            <div class="field col-12 md:col-6 lg:col-4 xl:col-4">
+                <label class="label-form">Fecha Fin</label>
+                <p-calendar formControlName="fechaFin" [cnsValidator]="f.fechaFin.errors && f.fechaFin.errors.required"
+                    dateFormat="dd-mm-yy" [showIcon]="true" [minDate]="minDateFin"></p-calendar>
+            </div>
+
+            <div class="field col-12 md:col-6 lg:col-2 xl:col-2" *ngIf="f.horarioCompleto.value === false">
+                <span class="label-form">Hora Inicio:</span>
+                <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaInicio"
+                    [cnsValidator]="f.horaInicio.errors && f.horaInicio.errors.required" (tabindex)="0">
+                </p-calendar>
+            </div>
+
+            <div class="field col-12 md:col-6 lg:col-2 xl:col-2" *ngIf="f.horarioCompleto.value === false">
+                <span class="label-form">Hora Fin:</span>
+                <p-calendar [timeOnly]="true" hourFormat="24" formControlName="horaFin"
+                    [cnsValidator]="f.horaFin.errors && f.horaFin.errors.required" (tabindex)="0">
+                </p-calendar>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+                <label class="label-form" for="centroMedico">Centro Médico:</label>
+                <p-multiSelect [options]="centrosMedicos" formControlName="idsCentroMedico" optionLabel="descripcion"
+                    optionValue="id" [cnsValidator]="f.idsCentroMedico.errors && f.idsCentroMedico.errors.required"
+                    (onChange)="onChangeCentroMedico()"></p-multiSelect>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+                <label class="label-form" for="consultorio">Consultorio:</label>
+                <p-multiSelect [options]="consultorios" formControlName="idsConsultorio" optionLabel="centroMedico"
+                    optionValue="id" [cnsValidator]="f.idsConsultorio.errors && f.idsConsultorio.errors.required"
+                    (onChange)="onChangeConsultorios()"></p-multiSelect>
+            </div>
+
+            <div class="col-12">
+                <label class="label-form">Médicos:</label>
+                <p-table #dt [value]="medicos" [(selection)]="selectedMedicos" [scrollable]="true" scrollHeight="200px"
+                    [globalFilterFields]="['nombres', 'numeroDocumento', 'centroMedico.descripcion']"
+                    (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)" (onRowSelect)="onMedicoSelect($event)"
+                    (onRowUnselect)="onMedicoUnselect($event)">
+                    <ng-template pTemplate="caption">
+                        <div class="flex">
+                            <span class="p-input-icon-left ml-auto">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" #searchInput
+                                    (input)="dt.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar..." />
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th style="width: 3rem">
+                                <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                            </th>
+                            <th>Médico</th>
+                            <th>C.I.</th>
+                            <th>Centro Médico</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-medico>
+                        <tr [pSelectableRow]="medico">
+                            <td>
+                                <p-tableCheckbox [value]="medico"></p-tableCheckbox>
+                            </td>
+                            <td>{{medico.nombres}}</td>
+                            <td>{{medico.numeroDocumento}}</td>
+                            <td>{{medico.centroMedico?.descripcion}}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+
+            <div class="field col-12 md:col-12 lg:col-6 xl:col-6" [style]="{display: (f.id.value !== null)?'':'none'}"
+                style="padding-top: 10px;">
+                <label class="label-form">Estado</label><br>
+                <p-inputSwitch formControlName="estado"></p-inputSwitch>
+            </div>
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+                <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+                    [disabled]="!dataForm.valid" (click)="saveData()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+<p-toast></p-toast>
+<p-dialog [(visible)]="validationMedico" [breakpoints]="{'960px': '75w', '640px': '100vw'}"
+    [style]="{width: '50vw', height: 'auto',  maxHeight: '80vh'}" header="Información" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow': 'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false" (onHide)="closeValidation()">
+    <p-accordion>
+        <p-accordionTab *ngFor="let item of medicosReservas;" [header]="item.nombres">
+            <div>Existe programaciones del medico en el rango de fechas seleccionada en los consultorios</div>
+            <h5>Reservas</h5>
+            <p-dropdown [options]="item.consultorios" placeholder="Seleccione un consultorio" class="w-full inputfield"
+                optionLabel="descripcion" optionValue="id" [(ngModel)]="item.consultorioSelected"
+                (onChange)="onSelectConsultorioReservas(item)">
+            </p-dropdown>
+
+            <p>Total programaciones: {{ item.reservasFiltradas.length }}</p>
+
+            <table class="p-datatable p-component">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Hora de Inicio</th>
+                        <th>Fecha Reserva</th>
+                        <th>Asegurado</th>
+                        <th>Documento Identidad</th>
+                        <th>Tipo Reserva</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let res of item.reservasFiltradas">
+                        <td class="text-center">{{ res.numero }}</td>
+                        <td class="text-center">{{ res.inicio }}</td>
+                        <td class="text-center">{{ res.fechaReserva | date:'dd/MM/yyyy' }}</td>
+                        <td class="text-center">{{ res.asegurado }}</td>
+                        <td class="text-center">{{ res.documentoIdentidad }}</td>
+                        <td class="text-center">{{ getTipoReserva(res.tipoReserva) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </p-accordionTab>
+    </p-accordion>
+    <h5>Desea continuar con la Inhabilitacion?</h5>
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-4 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-4 lg:col-2 xl:col-2">
+            </div>
+            <div class="col-12 md:col-4 lg:col-2 xl:col-2">
+                <button pButton type="button" class="p-button-success w-full" label="Si" (click)="register()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="openFormConsultorioMedico" [breakpoints]="{'960px': '50w', '640px': '90vw'}"
+    [style]="{width: '35vw', height: 'auto',  maxHeight: '80vh'}" header="Información" [modal]="true"
+    styleClass="p-fluid" [contentStyle]="{'overflow': 'visible'}" [maximizable]="false" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false" (onHide)="cancelarSeleccion()">
+    <br>
+    
+    <div *ngIf="selectedMedicos.length === medicos.length && medicos.length > 1" class="text-center">
+        <i class="pi pi-exclamation-triangle" style="font-size: 3rem; color: #ff9800; margin-bottom: 1rem;"></i>
+        <h4 class="text-center font-bold mb-3">Confirmación de Inhabilitación Masiva</h4>
+        <p class="text-lg mb-3">
+            ¿Está seguro de inhabilitar <strong>TODOS los consultorios</strong> para <strong>{{selectedMedicos.length}} médicos</strong> seleccionados?
+        </p>
+        <p class="text-sm text-600">
+            Esta acción afectará a múltiples médicos y consultorios simultáneamente.
+        </p>
+    </div>
+
+    <div *ngIf="selectedMedicos.length < medicos.length || medicos.length === 1">
+        <div class="text-center font-bold py-3">
+            {{medicoConsultorios?.medico?.nombres}}
+        </div>
+        <p-divider></p-divider>
+        <h6>Los CONSULTORIOS INHABILITADOS son:</h6>
+        <div class="ml-6">
+            <div *ngFor="let item of medicoConsultorios?.consultorios">
+                • {{item}}
+            </div>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <br>
+        <div class="grid">
+            <div class="col-12 md:col-4 lg:col-8 xl:col-8">
+            </div>
+            <div class="col-12 md:col-4 lg:col-2 xl:col-2">
+            </div>
+            <div class="col-12 md:col-4 lg:col-2 xl:col-2">
+                <button pButton type="button" class="p-button-success w-full" label="Continuar"
+                    (click)="aceptarSeleccion()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

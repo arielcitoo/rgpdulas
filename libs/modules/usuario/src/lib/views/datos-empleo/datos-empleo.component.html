@@ -1,0 +1,77 @@
+<div class="grid">
+  <div class="col-12 md:col-4 lg:col-4">
+    <div class="media mb-4 mb-xl-5">
+      <span class="lbl-text">NRO. ITEM</span>
+      <p class="lbl-value">
+        {{ dataEmpleo?.cargo?.nroItem }}
+      </p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">TIPO</span>
+      <p class="lbl-value">{{ dataEmpleo?.tipoContrato }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">ESTADO</span>
+      <p class="lbl-value">
+        <p-message
+          severity="{{ dataEmpleo?.estado == 'A' ? 'success' : 'error' }}"
+          text="{{ estado }}"
+        ></p-message>
+      </p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">CARGO</span>
+      <p class="lbl-value">{{ dataEmpleo?.cargo.descripcion }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">NIVEL SALARIAL</span>
+      <p class="lbl-value">{{ dataEmpleo?.cargo.nivel }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">HABER PRESUPUESTADO</span>
+      <p class="lbl-value">{{ dataEmpleo?.cargo.haberPresupuestado }} Bs.</p>
+    </div>
+  </div>
+  <div class="col-12 md:col-4 lg:col-4">
+    <div class="media mb-4 mb-xl-5">
+      <span class="lbl-text">REGIONAL</span>
+      <p class="lbl-value">{{ dataEmpleo?.regionalesDescripcion }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">OFICINA</span>
+      <p class="lbl-value">{{ dataEmpleo?.oficinasDescripcion }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">DEPARTAMENTO</span>
+      <p class="lbl-value">
+        {{
+          dataEmpleo?.tipoEmpleadoId == 2
+            ? dataEmpleo?.cargo.oficina
+            : dataEmpleo?.departamentosDescripcion
+        }}
+      </p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">DIVISIÓN</span>
+      <p class="lbl-value">{{ dataEmpleo?.divisionesDescripcion }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">SECCIÓN</span>
+      <p class="lbl-value">{{ dataEmpleo?.seccionesDescripcion }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">UNIDAD</span>
+      <p class="lbl-value">{{ dataEmpleo?.unidadesDescripcion }}</p>
+    </div>
+  </div>
+  <div class="col-12 md:col-4 lg:col-4">
+    <div class="media mb-4 mb-xl-5">
+      <span class="lbl-text">FECHA INICIO</span>
+      <p class="lbl-value">{{ dataEmpleo?.fechaInicio }}</p>
+    </div>
+    <div class="media mb-4 mb-xl-0">
+      <span class="lbl-text">FECHA CIERRE</span>
+      <p class="lbl-value">{{ dataEmpleo?.fechaFin }}</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<p-dialog [(visible)]="toggle" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+  [style]="{width: '50vw', height:'auto'}" [header]="title" (onHide)="close(false)" [modal]="true" styleClass="p-fluid"
+  [contentStyle]="{'overflow':'visible'}" [maximizable]="false" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="false">
+  <br>
+  <form [formGroup]="dataForm" (ngSubmit)="saveData()">
+    <div class="p-fluid formgrid grid">
+      <div class="field col-12 md:col-12 lg:col-4 xl:col-4">
+        <label class="label-form">Fecha Prestamo</label>
+        <p-calendar formControlName="fechaPrestamo"
+          [cnsValidator]="f.fechaPrestamo.errors && f.fechaPrestamo.errors.required" dateFormat="dd-mm-yy"
+          [showIcon]="true" [maxDate]="maxDate"></p-calendar>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-8 xl:col-8 inputFilter">
+        <label class="label-form" for="medico">Usuario:</label>
+        <p-autoComplete [suggestions]="usuarios" (keyup.enter)="searchUsuarios($event)"
+          formControlName="usuarioReceptor" (onSelect)="onSelectUsuario()" [disabled]="data"
+          [cnsValidator]="f.usuarioReceptor.errors && f.usuarioReceptor.errors.required" field="nombres"
+          (completeMethod)="handleAutoComplete($event)">
+          <ng-template let-personas pTemplate="item">
+            <div class="p-helper-clearfix">
+              {{personas.nombres}}
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6 inputFilter">
+        <label class="label-form" for="consultorioDestinoId">Consultorio Destino:</label>
+        <p-dropdown [options]="consultorios" placeholder="Seleccione un consultorio de traspaso"
+          formControlName="consultorioDestinoId" id="consultorioDestinoId" class="w-full inputfield"
+          optionLabel="descripcion" optionValue="id"
+          [cnsValidator]="f.consultorioDestinoId.errors && f.consultorioDestinoId.errors.required"
+          (onChange)="onChangeConsultorioDestino()" [filter]="true">
+        </p-dropdown>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" *ngIf="destinoInexistente">
+        <span class="label-form">Destino Prestamo</span>
+        <input pInputText type="text" class="p-ef" formControlName="destinoDescripcion" tabindex="102"
+          [cnsValidator]="f.destinoDescripcion.errors && f.destinoDescripcion.errors.required">
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6">
+        <span class="label-form">Observación</span>
+        <textarea pInputTextarea class="p-ef" formControlName="observacionPrestamo" tabindex="102"
+          [cnsValidator]="f.observacionPrestamo.errors && f.observacionPrestamo.errors.required"></textarea>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" *ngIf="params?.tipoPrestamo == 1">
+        <span class="label-form">Asegurado</span>
+        <br>
+        <div class="div-border" style="padding: 2px;">
+          <span class="label-value">{{params?.reserva?.asegurado?.nombres}}
+            {{params?.reserva?.asegurado?.paterno}}
+            {{params?.reserva?.asegurado?.materno}} <br>C.I. {{params?.reserva?.asegurado?.documentoIdentidad}}</span>
+        </div>
+      </div>
+
+      <div class="field col-12 md:col-12 lg:col-6 xl:col-6" *ngIf="params?.tipoPrestamo == 2">
+        <span class="label-form">Asegurado</span>
+        <br>
+        <div class="div-border" style="padding: 2px;">
+          <span class="label-value">{{params?.asegurado?.nombres}}
+            {{params?.asegurado?.paterno}}
+            {{params?.asegurado?.materno}} <br>C.I. {{params?.asegurado?.documentoIdentidad}}</span>
+        </div>
+      </div>
+    </div>
+
+  </form>
+  <ng-template pTemplate="footer">
+    <br>
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-8 xl:col-8">
+      </div>
+      <div class="col-12 md:col-6 lg:col-4 xl:col-4">
+        <button pButton type="button" class="p-button-success w-full" icon="pi pi-save" label="Guardar"
+          [disabled]="!dataForm.valid" (click)="saveData()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-toast></p-toast>

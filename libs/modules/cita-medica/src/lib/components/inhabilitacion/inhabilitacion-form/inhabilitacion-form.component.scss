@@ -1,0 +1,80 @@
+/* Estilos generales para la tabla */
+.p-datatable {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 1rem;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Encabezados */
+.p-datatable thead {
+    background-color: #00796B;
+    /* Color preferido */
+    color: white;
+}
+
+.p-datatable th {
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Filas del cuerpo */
+.p-datatable tbody tr {
+    transition: background-color 0.3s;
+}
+
+.p-datatable tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.p-datatable tbody tr:hover {
+    background-color: #e0f2f1;
+    /* Resalta fila al pasar el mouse */
+}
+
+/* Celdas del cuerpo */
+.p-datatable td {
+    padding: 10px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #333;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Mejor alineación para texto largo */
+.p-datatable td.text-center {
+    text-align: center;
+    word-wrap: break-word;
+}
+
+/* Opcional: Ancho ajustado para columnas */
+.p-datatable th:nth-child(1),
+.p-datatable td:nth-child(1) {
+    width: 10%;
+}
+
+.p-datatable th:nth-child(2),
+.p-datatable td:nth-child(2) {
+    width: 15%;
+}
+
+.p-datatable th:nth-child(3),
+.p-datatable td:nth-child(3) {
+    width: 15%;
+}
+
+.p-datatable th:nth-child(4),
+.p-datatable td:nth-child(4) {
+    width: 30%;
+}
+
+.p-datatable th:nth-child(4),
+.p-datatable td:nth-child(4) {
+    width: 30%;
+}

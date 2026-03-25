@@ -1,0 +1,132 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Movimiento de pacientes en consultorio</span>
+  </div>
+</div>
+<div class="content-section implementation form-card">
+
+  <div class="grid">
+    <div class="col-12 md:col-3"></div>
+    <div class="col-12 md:col-6">
+      <div class="grid">
+        <div class="lblFilter col-5"><span>Regional/Distrital:</span></div>
+        <div class="inputFilter col-7">
+          <span>{{ regional?.descripcion }}</span>
+        </div>
+
+        <div class="lblFilter col-5"><span>Centro Médico:</span></div>
+        <div class="inputFilter col-7">
+          <p-dropdown [options]="centrosMedicos" [(ngModel)]="centroMedicoSelected"
+            placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico()" [filter]="true"
+            optionLabel="descripcion" optionValue="id">
+          </p-dropdown>
+        </div>
+
+        <div class="lblFilter col-5"><span>Consultorio:</span></div>
+        <div class="inputFilter col-7">
+          <p-dropdown [options]="consultorios" [(ngModel)]="consultorioSelected" placeholder="Seleccione un consultorio"
+            (onChange)="onChangeConsultorio()" [filter]="true" optionLabel="descripcion" optionValue="id">
+          </p-dropdown>
+        </div>
+
+        <div class="lblFilter col-5"><span>Tipo Reserva:</span></div>
+        <div class="inputFilter col-7">
+          <p-dropdown [options]="tiposReserva" [(ngModel)]="tipoReservaSelected"
+            placeholder="Seleccione el tipo reserva" (onChange)="onChangeConsultorio()" [filter]="true"
+            optionLabel="label" optionValue="value">
+          </p-dropdown>
+        </div>
+
+        <div class="lblFilter col-5"><span>Fecha:</span></div>
+        <div class="inputFilter col-7">
+          <p-calendar [(ngModel)]="dateIni" selectionMode="single" [readonlyInput]="true" dateFormat="dd/mm/yy"
+            [numberOfMonths]="1" (onSelect)="onSelectCalendar()" (onClose)="onCloseCalendar()">
+          </p-calendar>
+          a
+          <p-calendar [(ngModel)]="dateFin" selectionMode="single" [readonlyInput]="true" dateFormat="dd/mm/yy"
+            [numberOfMonths]="1" (onSelect)="onSelectCalendar()" (onClose)="onCloseCalendar()">
+          </p-calendar>
+        </div>
+
+        <div class="lblFilter col-5"><label>Paciente:</label></div>
+        <div class="inputFilter col-7">
+          <input type="text" pInputText [placeholder]="'C.I., Matrícula o Datos'" [(ngModel)]="search"
+            (keyup.enter)="getData(1, 10)" />
+        </div>
+
+        <div class="lblFilter col-5"><span>Total Registros:</span></div>
+        <div class="inputFilter col-7">
+          <span>{{ this.data?.total }}</span>
+        </div>
+
+      </div>
+    </div>
+    <div class="col-12 md:col-3"></div>
+  </div>
+  <div class="grid p-mt-1">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" [(selection)]="selectedItem" selectionMode="single"
+          (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Código</th>
+              <th class="text-center">Paciente</th>
+              <th class="text-center">C.I.</th>
+              <th class="text-center">Nro. Cita</th>
+              <th class="text-center">Hora</th>
+              <th class="text-center">Fecha</th>
+              <th class="text-center">Consultorio</th>
+              <th class="text-center">Tipo Reserva</th>
+              <th class="text-center">Fecha/Hora Anulación</th>
+              <th class="text-center">Responsable</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td class="text-center">
+                <span class="p-column-title"><b>Código</b></span>{{item.codigo}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Paciente</b></span>{{item.nombres}} {{item.paterno}} {{item.materno}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>C.I.</b></span>{{item.ci}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Nro. Cita</b></span>{{item.numero}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Hora</b></span>{{item.hora}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Fecha</b></span>{{item.fechaReserva | date:'dd/MM/yyyy'}}
+              </td>
+              <td class="text-center">
+                <span
+                  class="p-column-title"><b>Consultorio</b></span>{{getConsultorioDescripcion(item.consultorioId)?.descripcion}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Tipo Reserva</b></span>{{ getTipoReserva(item.tipoReserva) }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Fecha/Hora Anulación</b></span>{{ item.fechaEliminacion |
+                date:'dd/MM/yyyy HH:mm:ss' }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Responsable</b></span>{{ item.usuarioEliminacion }}
+              </td>
+              <span class="p-column-title">
+                <div class="rowspan"></div>
+              </span>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,152 @@
+<div class="grid">
+  <div class="col text-center">
+    <span class="feature-title">Busqueda de Atención de Asegurados</span>
+  </div>
+</div>
+<div class="grid stickyMenu">
+  <div class="col">
+    <p-menubar [model]="menuTable">
+    </p-menubar>
+  </div>
+</div>
+
+<div class="content-section implementation form-card">
+  <div class="grid">
+    <div class="col-12 md:col-3"></div>
+    <div class="col-12 md:col-6">
+      <div class="grid">
+        <div class="lblFilter col-5"><label>Regional/Distrital:</label></div>
+        <div class="inputFilter col-7">
+          <label>{{ regional?.descripcion }}</label>
+        </div>
+
+        <div class="lblFilter col-5"><label>Centro Médico:</label></div>
+        <div class="inputFilter col-7">
+          <p-dropdown [options]="centrosMedicos" [(ngModel)]="centroMedicoSelected"
+            placeholder="Seleccione un centro médico" (onChange)="onChangeCentroMedico()" [filter]="true"
+            optionLabel="descripcion" optionValue="id">
+          </p-dropdown>
+        </div>
+
+        <div class="lblFilter col-5"><span>Fechas:</span></div>
+        <div class="inputFilter col-7">
+          <p-calendar [(ngModel)]="dateIni" selectionMode="single" [readonlyInput]="true" dateFormat="dd/mm/yy"
+            [numberOfMonths]="1" (onSelect)="onSelectCalendar()" (onClose)="onCloseCalendar()">
+          </p-calendar>
+          a
+          <p-calendar [(ngModel)]="dateFin" selectionMode="single" [readonlyInput]="true" dateFormat="dd/mm/yy"
+            [numberOfMonths]="1" (onSelect)="onSelectCalendar()" (onClose)="onCloseCalendar()">
+          </p-calendar>
+        </div>
+
+        <div class="lblFilter col-5"><label>Buscar Por:</label></div>
+        <div class="inputFilter col-7">
+          <p-selectButton [options]="typeSearch" [(ngModel)]="searchType" [multiple]="false" optionLabel="label"
+            optionValue="value" (onChange)="onChangeTypeSearch()">
+          </p-selectButton>
+        </div>
+
+        <div class="lblFilter col-5" *ngIf="searchType === 'paciente'"><label>Paciente:</label></div>
+        <div class="inputFilter col-7" *ngIf="searchType === 'paciente'">
+          <input type="text" pInputText [placeholder]="'C.I., Matrícula o Datos'" [(ngModel)]="search"
+            (keyup.enter)="getData(1, 10)" />
+        </div>
+
+        <div class="lblFilter col-5" *ngIf="searchType === 'empresa'"><label>Empresa:</label></div>
+        <div class="inputFilter col-7" *ngIf="searchType === 'empresa'">
+          <p-dropdown [options]="empresas" [(ngModel)]="empresaSelected" placeholder="Seleccione una empresa"
+            (onChange)="onChangeEmpresa()" [filter]="true" optionLabel="razonSocial" optionValue="nroPatronal"
+            filterBy="razonSocial,nroPatronal">
+            <ng-template let-empresa pTemplate="item">
+              <div>
+                <span>{{ empresa.razonSocial }}</span>
+                <br>
+                <small style="color: #888;">{{ empresa.nroPatronal }}</small>
+              </div>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3"></div>
+  </div>
+
+  <div class="grid p-mt-1">
+    <div class="col-12">
+      <div class="card">
+        <p-table #grid [value]="items" [(selection)]="selectedItem" selectionMode="single"
+          (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)" [loading]="loadingGrid"
+          [responsive]="true" styleClass="p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-center">Paciente</th>
+              <th class="text-center">Matrícula</th>
+              <th class="text-center">Regional Asegurado</th>
+              <th class="text-center">Consultorio</th>
+              <th class="text-center">Medico</th>
+              <th class="text-center">Fecha Atención</th>
+              <th class="text-center">Estado Atención</th>
+              <th class="text-center">Acción</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr [pSelectableRow]="item">
+              <td>
+                <span class="p-column-title"><b>Paciente</b></span>
+                {{ item.asegurado?.nombres +' '+(item.asegurado?.paterno ?? '') +' '+item.asegurado?.materno}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Matrícula</b></span>
+                {{item.datosAsegurado?.matriculaTitular}}-{{item.datosAsegurado?.codigo}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Regional Asegurado</b></span>{{item.datosAsegurado?.ubicacion}}
+              </td>
+              <td class="text-center">
+                <span
+                  class="p-column-title"><b>Consultorio</b></span>{{getConsultorioDescripcion(item.consultorioHorario?.consultorioId)?.descripcion}}
+              </td>
+              <td>
+                <span class="p-column-title"><b>Médico</b></span>{{ item.consultorioHorario?.medicoUsuario?.nombres }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Fecha Atención</b></span>{{ item.estadoReservaId === 3 ?
+                (item.fechaHoraAtencion | date:'dd/MM/yyyy hh:mm a') : (item.fechaReserva | date:'dd/MM/yyyy') }}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Estado Atención</b></span>{{item.estadoReserva.descripcion}}
+              </td>
+              <td class="text-center">
+                <span class="p-column-title"><b>Acción</b></span>
+                <a href="javascript:void(0)" (click)="generateCertificado(item, false)" title="Justificación Medica"
+                  class="run" *ngIf="item?.estadoReservaId === 3">
+                  <i class="pi pi-fw pi-file-pdf" style="font-size: 1.5rem; color: black;"></i>
+                </a>
+              </td>
+              <span class="p-column-title">
+                <div class="rowspan"></div>
+              </span>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="summary">
+            <p-paginator [rows]="rows" [totalRecords]="total" (onPageChange)="paginate($event)"></p-paginator>
+          </ng-template>
+        </p-table>
+        <!-- <div class="flex flex-wrap card-container" style="max-width: 250px">
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-green"></span><span style="padding-left: 4px;">Activo</span>
+          </div>
+          <div class="flex align-items-center justify-content-center" style="min-width: 80px; min-height: 25px">
+            <span class="dot-red"></span><span style="padding-left: 4px;">Inactivo</span>
+          </div>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog [style]="{ width: '50vw' }" [baseZIndex]="10000"></p-confirmDialog>
+<p-toast></p-toast>
+<p-sidebar [(visible)]="fullSideBar" [fullScreen]="true" [baseZIndex]="10000">
+  <h4>&nbsp;</h4>
+  <pgr-cns-pdf-viewer [pdf]="pdf" height="85vh" (onSelectColor)="changeColor($event)"></pgr-cns-pdf-viewer>
+</p-sidebar>
